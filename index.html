@@ -15,6 +15,9 @@ canvas{flex:1;min-height:0;width:100%;display:block;border-top:3px solid #000}
 #c1{transform:rotate(180deg)}
 .panel{flex:1.7;min-height:0;position:relative;display:flex;flex-direction:column;gap:5px;padding:6px;background:var(--pn)}
 .panel.top{transform:rotate(180deg)}
+#app.solo #c1,#app.solo #pp1{display:none}
+#app.solo #c0{flex:2}
+#app.solo #pp0{flex:1.3}
 .work{height:38px;border:0;border-radius:10px;background:#e5484d;color:#fff;font-size:16px;font-weight:800}
 .top .work{background:#2f6fed}
 .grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:5px}
@@ -22,12 +25,10 @@ canvas{flex:1;min-height:0;width:100%;display:block;border-top:3px solid #000}
 .b button{width:100%;height:100%;border:2px solid #c9a46a;background:#fff;color:#3b2a14;border-radius:10px;font-size:13px;font-weight:700;line-height:1.2}
 .b button.no{opacity:.4}
 .b i{position:absolute;right:2px;top:2px;width:22px;height:22px;line-height:17px;text-align:center;font-style:normal;font-weight:800;background:#ffe9b8;border:1px solid #c9a46a;border-radius:50%;color:#3b2a14}
-.aiinfo{display:none;flex:1;align-items:center;justify-content:center;font-size:20px;font-weight:800}
-.panel.ai .grid,.panel.ai .work{display:none}
-.panel.ai .aiinfo{display:flex}
 .md{display:none;position:absolute;inset:0;z-index:5;background:rgba(40,25,10,.94);color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;text-align:center}
 .md b{font-size:22px}.md p{margin:0;font-size:15px;line-height:1.6}
-.md button,#ov button{border:0;border-radius:999px;background:#ffc83d;color:#3b2a14;font-size:18px;font-weight:800;padding:8px 26px}
+.md button,#ov button,.lk{border:0;border-radius:999px;background:#ffc83d;color:#3b2a14;font-size:18px;font-weight:800;padding:8px 26px;text-decoration:none}
+span.lk{background:#999;color:#eee}
 #ov{position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.65);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;text-align:center}
 #ov h1{margin:0 0 6px;font-size:38px}
 .tt{font-size:30px;font-weight:800}
@@ -44,22 +45,24 @@ canvas{flex:1;min-height:0;width:100%;display:block;border-top:3px solid #000}
 </div>
 <script>
 (function(){
-var W=600,G=600,BX=[36,564],RATE=[4,6,8.5],BHP=500;
+// 小游戏链接：[名字, 网址]，网址留空就显示“敬请期待”
+var LINKS=[['67点击大赛','']];
+var W=600,G=600,BX=[36,564],RATE=[4,6,8.5],BHP=1200;
 // 名字,价格,血,攻,速度,射程,快(能穿过),攻击间隔,颜色,台词,搞笑,实战,现实人气
 var U=[
-['菜包',5,20,2,45,16,1,.7,'#7fcf6a','我是菜包','天天被夸健康，但没人第一个拿它。','便宜、跑得快，会穿过敌人，靠人海战术。','早餐摊常客，素食党的心头好，人气中等。'],
-['豆沙包',10,35,3,38,16,1,.8,'#8a5a78','我是豆沙包','甜到粘牙，打架像在送甜点。','跑得快会穿人，血量比菜包厚一点。','甜党最爱，老少皆宜，人气很高。'],
-['椰丝包',16,25,5,24,90,0,.9,'#f4f1e6','我是椰丝包','一动就掉椰丝，走过的地方像下雪。','远程输出，站在后面撒椰丝，怕被近身。','人气两极：爱的狂爱，不爱的会挑掉。'],
-['上海包',23,60,4,22,16,0,.8,'#f2d9a6','阿拉是上海包','一开口就是“阿拉侬”，谁听了都想笑。','血厚，被打爆时汤汁四溅，伤到附近敌人。','现实里是汤包老大哥，人气超高。'],
-['叉烧包',30,50,9,40,16,1,.5,'#f08a8a','我是叉烧包','开口笑，一边笑一边挥拳。','攻速快、攻击高，还能穿过敌人，主力输出。','港式早茶必点，人气第一梯队。'],
-['流沙包',38,45,7,24,16,0,.8,'#ffc83d','我是流沙包','咬一口会喷，是包子界的小火山。','死后流出流沙，范围伤害很高，别让它死在自己人堆里。','网红爆款，人气很高，就是烫嘴。'],
+['菜包',5,60,2,45,16,1,.7,'#7fcf6a','我是菜包','天天被夸健康，但没人第一个拿它。','便宜、跑得快，会穿过敌人，靠人海战术。','早餐摊常客，素食党的心头好，人气中等。'],
+['豆沙包',10,105,3,38,16,1,.8,'#8a5a78','我是豆沙包','甜到粘牙，打架像在送甜点。','跑得快会穿人，血量比菜包厚一点。','甜党最爱，老少皆宜，人气很高。'],
+['椰丝包',16,75,5,24,90,0,.9,'#f4f1e6','我是椰丝包','一动就掉椰丝，走过的地方像下雪。','远程输出，站在后面撒椰丝，怕被近身。','人气两极：爱的狂爱，不爱的会挑掉。'],
+['上海包',23,180,4,22,16,0,.8,'#f2d9a6','阿拉是上海包','一开口就是“阿拉侬”，谁听了都想笑。','血厚，被打爆时汤汁四溅，伤到附近敌人。','现实里是汤包老大哥，人气超高。'],
+['叉烧包',30,150,9,40,16,1,.5,'#f08a8a','我是叉烧包','开口笑，一边笑一边挥拳。','攻速快、攻击高，还能穿过敌人，主力输出。','港式早茶必点，人气第一梯队。'],
+['流沙包',38,135,7,24,16,0,.8,'#ffc83d','我是流沙包','咬一口会喷，是包子界的小火山。','死后流出流沙，范围伤害很高，别让它死在自己人堆里。','网红爆款，人气很高，就是烫嘴。'],
 ['大肉包',45,0,0,0,0,0,0,'#d9a066','我是大肉包','太大了，肉都装不下，只好发射出去。','炸弹：买完用手指拖动瞄准，有瞄准线，松手发射，落地大范围爆炸。','肉多料足，吃一个顶饱，人气很高。'],
-['人肉包',80,300,20,16,16,0,.8,'#a31d2b','我是人肉包','包子界大魔王，据说修炼成精，连蒸笼都怕它。','血最厚攻最高，半血成精：变大、攻速翻倍、会回血。','现实里只存在于传说和电影，吃不到，人气为零。']];
+['人肉包',80,900,20,16,16,0,.8,'#a31d2b','我是人肉包','包子界大魔王，据说修炼成精，连蒸笼都怕它。','血最厚攻最高，半血成精：变大、攻速翻倍、会回血。','现实里只存在于传说和电影，吃不到，人气为零。']];
 var st='menu',mode=-1,coins=[0,0],bases=[BHP,BHP],units=[],proj=[],fx=[],pend=[0,0],aims=[],A={acc:0,want:-1,rate:0};
-var ov=document.getElementById('ov'),P=[];
+var app=document.getElementById('app'),ov=document.getElementById('ov'),P=[];
 function say(t){try{var s=window.speechSynthesis;if(!s)return;s.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=1.2;s.speak(u)}catch(e){}}
 function mk(side,el){
-  el.innerHTML='<button class="work">打工赚钱 <small></small></button><div class="grid"></div><div class="aiinfo"></div><div class="md"><b></b><p></p><button>关闭</button></div>';
+  el.innerHTML='<button class="work">打工赚钱 <small></small></button><div class="grid"></div><div class="md"><b></b><p></p><button>关闭</button></div>';
   var g=el.querySelector('.grid'),md=el.querySelector('.md'),bs=[];
   U.forEach(function(u,i){
     var d=document.createElement('div');d.className='b';
@@ -74,7 +77,7 @@ function mk(side,el){
   md.querySelector('button').addEventListener('pointerdown',function(e){e.preventDefault();md.style.display='none'});
   var w=el.querySelector('.work');
   w.addEventListener('pointerdown',function(e){e.preventDefault();if(st==='play')coins[side]++});
-  P.push({el:el,sm:w.querySelector('small'),bs:bs,ai:el.querySelector('.aiinfo')});
+  P.push({el:el,sm:w.querySelector('small'),bs:bs});
 }
 mk(0,document.getElementById('pp0'));mk(1,document.getElementById('pp1'));
 
@@ -88,7 +91,7 @@ function buy(side,i){
   if(i==6)pend[side]++;else spawn(side,i);
 }
 function spawn(side,i){var u=U[i];
-  units.push({side:side,i:i,hp:u[2],max:u[2],atk:u[3],spd:u[4],range:u[5],fast:u[6],rng:u[5]>60,cd0:u[7],cd:0,row:0,duel:null,jy:Math.random()*14,aw:0,sc:1,x:BX[side]+(side?-24:24),fl:0,ft:0});
+  units.push({side:side,i:i,hp:u[2],max:u[2],atk:u[3],spd:u[4],range:u[5],fast:u[6],rng:u[5]>60,cd0:u[7],cd:0,row:0,duel:null,jy:Math.random()*14,aw:0,sc:1,x:BX[side],fl:0,ft:0});
 }
 function cdOf(u){return u.cd0*(u.aw?.5:1)}
 function aoe(x,rad,dmg,own){
@@ -101,17 +104,17 @@ function hit(e,d){
   if(e.i==7&&!e.aw&&e.hp>0&&e.hp<=e.max/2){e.aw=1;e.sc=1.4;say('我成精了')}
   if(e.hp<=0){
     if(e.duel){e.duel.duel=null;e.duel.row=0;e.duel=null}
-    if(e.i==5)aoe(e.x,60,40,e.side);else if(e.i==3)aoe(e.x,45,15,e.side);
+    if(e.i==5)aoe(e.x,60,100,e.side);else if(e.i==3)aoe(e.x,45,40,e.side);
   }
 }
 function update(dt){
   units.slice().forEach(function(u){
     if(u.hp<=0)return;var d=u.side?-1:1;u.cd-=dt;u.fl-=dt;
-    if(u.aw)u.hp=Math.min(u.max,u.hp+6*dt);
+    if(u.aw)u.hp=Math.min(u.max,u.hp+18*dt);
     if(u.duel){var e=u.duel;if(e.hp<=0){u.duel=null;u.row=0;return}
       if(u.cd<=0){hit(e,u.atk);u.cd=cdOf(u)}return}
     var t=null,bd=1e9;
-    units.forEach(function(e){if(e.side!==u.side&&e.hp>0&&!e.duel){var x=(e.x-u.x)*d;if(x>=-8&&x<bd){bd=x;t=e}}});
+    units.forEach(function(e){if(e.side!==u.side&&e.hp>0&&!e.duel){var x=(e.x-u.x)*d;if(x>=-30&&x<bd){bd=x;t=e}}});
     if(t&&bd<=u.range){
       if(u.fast&&!u.rng){u.duel=t;t.duel=u;u.row=t.row=1;u.x=t.x+d*22;u.cd=t.cd=.3}
       else if(u.cd<=0){hit(t,u.atk);u.cd=cdOf(u);u.fl=.12;u.ft=t.x}
@@ -122,7 +125,7 @@ function update(dt){
   units=units.filter(function(u){return u.hp>0});
   proj=proj.filter(function(p){
     p.x+=p.vx*dt;p.h+=p.vy*dt;p.vy-=G*dt;
-    if(p.h<=0||p.x<-50||p.x>W+50){aoe(p.x,70,120,p.side);return false}
+    if(p.h<=0||p.x<-50||p.x>W+50){aoe(p.x,70,300,p.side);return false}
     return true;
   });
   fx.forEach(function(f){f.t-=dt});fx=fx.filter(function(f){return f.t>0});
@@ -182,6 +185,7 @@ function bun(c,X,Y,r,col,ch,aw){
   if(ch){c.fillStyle=col=='#a31d2b'?'#fff':'#333';c.font='bold '+(r*.6)+'px sans-serif';c.textAlign='center';c.fillText(ch,X,Y-r*.22)}
 }
 function draw(cc){
+  if(!cc.w)return;
   var c=cc.x,w=cc.w,h=cc.h,s=w/W,hz=h*.3,i;
   c.setTransform(cc.d,0,0,cc.d,0,0);
   var g=c.createLinearGradient(0,0,0,hz);g.addColorStop(0,'#8fd3ff');g.addColorStop(1,'#e6f6ff');c.fillStyle=g;c.fillRect(0,0,w,hz);
@@ -194,6 +198,7 @@ function draw(cc){
     c.fillStyle='rgba(0,0,0,.35)';c.fillRect(x0,4,bw,8);
     c.fillStyle=i?'#2f6fed':'#e5484d';c.fillRect(x0,4,bw*Math.max(0,bases[i])/BHP,8);
   }
+  if(mode>=0){c.fillStyle='rgba(0,0,0,.6)';c.font='bold 13px sans-serif';c.textAlign='center';c.fillText('🤖 电脑  💰'+coins[1],w/2,24)}
   [1,0].forEach(function(r){
     units.filter(function(u){return u.row==r}).forEach(function(u){
       var X=u.x*s,Y=rowY(h,r)+u.jy*h/300,R=18*s*(r?.82:1)*u.sc;
@@ -220,19 +225,24 @@ function draw(cc){
 }
 function ui(){
   for(var s=0;s<2;s++){
-    var p=P[s];p.sm.textContent='💰'+coins[s];p.ai.textContent='🤖 电脑  💰'+coins[s];
+    var p=P[s];p.sm.textContent='💰'+coins[s];
     p.bs.forEach(function(b,i){b.classList.toggle('no',coins[s]<U[i][1])});
   }
 }
 function menu(){
   st='menu';
-  ov.innerHTML='<h1>🥟 包子大战</h1><button data-m="-1">双人对战</button><button data-m="0">人机·简单</button><button data-m="1">人机·中等</button><button data-m="2">人机·困难</button>';
+  ov.innerHTML='<h1>🥟 包子大战</h1><button data-m="-1">双人对战</button><button data-m="0">人机·简单</button><button data-m="1">人机·中等</button><button data-m="2">人机·困难</button><button data-a="mini">🎮 小游戏</button>';
   ov.style.display='flex';
+}
+function mini(){
+  ov.innerHTML='<h1>🎮 小游戏</h1>'+LINKS.map(function(l){
+    return l[1]?'<a class="lk" href="'+l[1]+'" target="_blank" rel="noopener">'+l[0]+'</a>':'<span class="lk">'+l[0]+'（敬请期待）</span>';
+  }).join('')+'<button>返回</button>';
 }
 function start(m){
   mode=m;coins=[0,0];bases=[BHP,BHP];units=[];proj=[];fx=[];pend=[0,0];aims=[];
   A={acc:0,want:-1,rate:m>=0?RATE[m]:0};
-  P[1].el.classList.toggle('ai',m>=0);
+  app.classList.toggle('solo',m>=0);size();
   P.forEach(function(p){p.el.querySelector('.md').style.display='none'});
   ov.style.display='none';st='play';
 }
@@ -247,7 +257,9 @@ function finish(){
 }
 ov.addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;
-  if(b.dataset.m!==undefined)start(+b.dataset.m);else menu();
+  if(b.dataset.m!==undefined)start(+b.dataset.m);
+  else if(b.dataset.a)mini();
+  else menu();
 });
 document.addEventListener('gesturestart',function(e){e.preventDefault()});
 document.addEventListener('contextmenu',function(e){e.preventDefault()});
