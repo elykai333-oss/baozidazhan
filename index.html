@@ -187,9 +187,10 @@ function update(dt){
       if(u.cd<=0){bases[1-u.side]-=u.atk;u.cd=cdOf(u)}
     }else{
       // 被顶住（或想超车）就跳去第二排，超过去了再回第一排
-      if(u.row==0){if(blk(u,0,d)&&!near(u,1))u.row=1}
-      else if(!near(u,0))u.row=0;
-      if(!blk(u,u.row,d))u.x+=d*u.spd*dt;
+      var nb=Math.abs(BX[1-u.side]-u.x)<70; // 快到对方塔了，可以挤在一起
+      if(u.row==0){if(!nb&&blk(u,0,d)&&!near(u,1))u.row=1}
+      else if(nb||!near(u,0))u.row=0;
+      if(nb||!blk(u,u.row,d))u.x+=d*u.spd*dt;
     }
   });
   units=units.filter(function(u){return u.hp>0});
