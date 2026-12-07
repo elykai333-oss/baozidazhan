@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -38,6 +38,8 @@ canvas{flex:1;min-height:0;width:100%;display:block;border-top:3px solid #000}
 .md b{font-size:22px}.md p{margin:0;font-size:15px;line-height:1.6}
 .md button,#ov button{border:0;border-radius:999px;background:#ffc83d;color:#3b2a14;font-size:18px;font-weight:800;padding:8px 26px}
 #ov button small{font-size:12px;font-weight:600}
+.lk{border-radius:999px;background:#ffc83d;color:#3b2a14;font-size:18px;font-weight:800;padding:8px 26px;text-decoration:none}
+span.lk{background:#999;color:#eee}
 #mid{display:none;position:relative;height:0;z-index:6;justify-content:center}
 #app.playing #mid{display:flex}
 #qb{position:absolute;top:-15px;border:2px solid #000;background:#fff;color:#3b2a14;border-radius:999px;font-size:13px;font-weight:800;padding:4px 14px}
@@ -75,6 +77,8 @@ canvas{flex:1;min-height:0;width:100%;display:block;border-top:3px solid #000}
 <script>
 (function(){
 var W=600,G=600,BX=[36,564],RATE=[4,6,8.5],BHP=1200,WIN_REWARD=35,ZN=130,CAP=5;
+// 小游戏链接：[名字, 网址]，网址留空就显示“敬请期待”
+var LINKS=[['67点击大赛','https://elykai333-oss.github.io/67dianjidasai/'],['兵种对推','https://elykai333-oss.github.io/-/']];
 // 名字,价格,血,攻,速度,射程,(空),攻击间隔,颜色,台词,搞笑,实战,现实人气
 var U=[
 ['菜包',5,60,2,45,16,0,.7,'#7fcf6a','我是菜包','天天被夸健康，但没人第一个拿它。','便宜、跑得快，会超车，靠人海战术。','早餐摊常客，素食党的心头好，人气中等。'],
@@ -354,13 +358,18 @@ function ui(){
 function menu(){
   st='menu';paused=false;clearInterval(adTimer);
   app.classList.remove('playing');cf.style.display='none';
-  ov.innerHTML='<h1>🥟 包子大战</h1><div>🪙 包子币：'+save.b+'</div><button data-m="-1">双人对战</button><button data-m="-2">🏃 马拉松模式<br><small>双人 · 塔血×20 · 战斗中买道具</small></button><button data-m="0">人机·简单</button><button data-m="1">人机·中等</button><button data-m="2">人机·困难</button><button data-a="shop">🛒 商店</button>';
+  ov.innerHTML='<h1>🥟 包子大战</h1><div>🪙 包子币：'+save.b+'</div><button data-m="-1">双人对战</button><button data-m="-2">🏃 马拉松模式<br><small>双人 · 塔血×20 · 战斗中买道具</small></button><button data-m="0">人机·简单</button><button data-m="1">人机·中等</button><button data-m="2">人机·困难</button><button data-a="shop">🛒 商店</button><button data-a="mini">🎮 小游戏</button>';
   ov.style.display='flex';
 }
 function shop(){
   ov.innerHTML='<h1>🛒 商店</h1><div>🪙 包子币：'+save.b+'</div>'+ITEMS.map(function(it,k){
     return '<button data-s="'+k+'">'+it[0]+'　'+it[2]+'🪙<br><small>'+it[1]+'｜已有 '+save.inv[k]+'</small></button>';
   }).join('')+'<div style="font-size:14px">道具只能在人机对战里用<br>人机赢一局送 '+WIN_REWARD+' 包子币</div><button>返回</button>';
+}
+function mini(){
+  ov.innerHTML='<h1>🎮 小游戏</h1>'+LINKS.map(function(l){
+    return l[1]?'<a class="lk" href="'+l[1]+'" target="_blank" rel="noopener">'+l[0]+'</a>':'<span class="lk">'+l[0]+'（敬请期待）</span>';
+  }).join('')+'<button>返回</button>';
 }
 function start(m){
   mode=m;mar=(m==-2)?1:0;BMAX=mar?BHP*20:BHP;
@@ -402,6 +411,7 @@ ov.addEventListener('click',function(e){
   if(ds.m!==undefined)start(+ds.m);
   else if(ds.s!==undefined){var k=+ds.s;if(save.b>=ITEMS[k][2]){save.b-=ITEMS[k][2];save.inv[k]++;persist()}shop()}
   else if(ds.a==='shop')shop();
+  else if(ds.a==='mini')mini();
   else if(ds.a==='exit')showAd();
   else menu();
 });
