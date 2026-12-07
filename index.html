@@ -1,4 +1,4 @@
-!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
@@ -390,11 +390,12 @@ function finish(){
   ov.innerHTML=(mode<0?'<div class="tt rv">'+t1+'</div>':'')+'<div class="tt">'+t0+'</div>'+extra+'<button data-m="'+mode+'">再来一局</button><button data-a="exit">退出</button>';
   ov.style.display='flex';
 }
-// 退出后放5秒广告，倒数完出现 ✕，点 ✕ 回主菜单。真广告代码放进 .ad 这个方块里
+// 退出后放3秒广告（会念一句话），倒数完出现 ✕，点 ✕ 回主菜单。广告内容在下面 box 那一行改
 function showAd(){
   st='ad';app.classList.remove('playing');cf.style.display='none';
-  var n=5,box='<div class="ad">📢 广告位<br><small>（这里放广告）</small></div>';
+  var n=3,box='<div class="ad">🎮 这是Nico做的游戏<br>非常好玩！<br><small>点击下方按钮即可</small></div><a class="lk" href="https://run-from-sim.ai.studio/" target="_blank" rel="noopener">▶ 去玩</a>';
   ov.innerHTML=box+'<div id="adt">'+n+'</div>';ov.style.display='flex';
+  say('这是Nico做的游戏，非常好玩，点击下方按钮即可！');
   clearInterval(adTimer);
   adTimer=setInterval(function(){
     n--;var t=document.getElementById('adt');
