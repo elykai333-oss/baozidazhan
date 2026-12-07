@@ -32,45 +32,61 @@ canvas{flex:1;min-height:0;width:100%;display:block;border-top:3px solid #000}
 .sp{display:none}
 .sp button{background:#fff3c4}
 #app.mar .sp{display:block}
-#app.mar .bomb{display:none}
-#app.mar .grid{grid-template-columns:repeat(5,1fr)}
-#app.mar .b button{font-size:11px}
+#app.mar .grid{grid-template-columns:repeat(6,1fr)}
+#app.mar .b button{font-size:10.5px}
 .md{display:none;position:absolute;inset:0;z-index:5;background:rgba(40,25,10,.94);color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;text-align:center}
 .md b{font-size:22px}.md p{margin:0;font-size:15px;line-height:1.6}
-.md button,#ov button,.lk{border:0;border-radius:999px;background:#ffc83d;color:#3b2a14;font-size:18px;font-weight:800;padding:8px 26px;text-decoration:none}
+.md button,#ov button{border:0;border-radius:999px;background:#ffc83d;color:#3b2a14;font-size:18px;font-weight:800;padding:8px 26px}
 #ov button small{font-size:12px;font-weight:600}
-span.lk{background:#999;color:#eee}
+#mid{display:none;position:relative;height:0;z-index:6;justify-content:center}
+#app.playing #mid{display:flex}
+#qb{position:absolute;top:-15px;border:2px solid #000;background:#fff;color:#3b2a14;border-radius:999px;font-size:13px;font-weight:800;padding:4px 14px}
+#app.solo #mid{justify-content:flex-end;padding-right:8px}
+#app.solo #qb{top:8px}
+#cf{display:none;position:absolute;inset:0;z-index:12;background:rgba(0,0,0,.6);flex-direction:column}
+.cfh{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;font-size:24px;font-weight:800}
+.cfh.t{transform:rotate(180deg)}
+#app.solo .cfh.t{display:none}
+.cfh div{display:flex;gap:14px}
+.cfh button{border:0;border-radius:999px;font-size:20px;font-weight:800;padding:10px 28px;background:#ffc83d;color:#3b2a14}
+.cfh button.n{background:#ddd}
 #ov{position:absolute;inset:0;z-index:9;background:rgba(0,0,0,.65);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;text-align:center;padding:10px}
 #ov h1{margin:0 0 4px;font-size:36px}
 .tt{font-size:30px;font-weight:800}
 .rv{transform:rotate(180deg)}
+.ad{width:80%;max-width:360px;height:220px;border:3px dashed #fff;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1.6}
+#adt{font-size:30px;font-weight:800}
+#ov #adx{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px;width:44px;height:44px;padding:0;font-size:24px}
 </style>
 </head>
 <body>
 <div id="app">
   <div class="panel top" id="pp1"></div>
   <canvas id="c1"></canvas>
+  <div id="mid"><button id="qb">退出</button></div>
   <canvas id="c0"></canvas>
   <div class="panel" id="pp0"></div>
+  <div id="cf">
+    <div class="cfh t"><span>要退出游戏吗？</span><div><button class="y">确定</button><button class="n">取消</button></div></div>
+    <div class="cfh"><span>要退出游戏吗？</span><div><button class="y">确定</button><button class="n">取消</button></div></div>
+  </div>
   <div id="ov"></div>
 </div>
 <script>
 (function(){
-// 小游戏链接：[名字, 网址]
-var LINKS=[['67点击大赛','https://elykai333-oss.github.io/67dianjidasai/'],['小游戏2','https://elykai333-oss.github.io/-/']];
-var W=600,G=600,BX=[36,564],RATE=[4,6,8.5],BHP=1200,WIN_REWARD=25;
+var W=600,G=600,BX=[36,564],RATE=[4,6,8.5],BHP=1200,WIN_REWARD=35,ZN=130,CAP=5;
 // 名字,价格,血,攻,速度,射程,(空),攻击间隔,颜色,台词,搞笑,实战,现实人气
 var U=[
 ['菜包',5,60,2,45,16,0,.7,'#7fcf6a','我是菜包','天天被夸健康，但没人第一个拿它。','便宜、跑得快，会超车，靠人海战术。','早餐摊常客，素食党的心头好，人气中等。'],
 ['豆沙包',10,105,3,38,16,0,.8,'#8a5a78','我是豆沙包','甜到粘牙，打架像在送甜点。','跑得快会超车，血量比菜包厚一点。','甜党最爱，老少皆宜，人气很高。'],
-['椰丝包',16,75,5,24,90,0,.9,'#f4f1e6','我是椰丝包','一动就掉椰丝，走过的地方像下雪。','远程输出，站在后面撒椰丝，怕被近身。','人气两极：爱的狂爱，不爱的会挑掉。'],
+['椰丝包',16,75,5,24,90,0,.9,'#f4f1e6','我是椰丝包','一动就掉椰丝，走过的地方像下雪。','远程输出，站在后面撒椰丝，塔前最多挤5个。','人气两极：爱的狂爱，不爱的会挑掉。'],
 ['上海包',23,180,4,22,16,0,.8,'#f2d9a6','阿拉是上海包','一开口就是“阿拉侬”，谁听了都想笑。','血厚，被打爆时汤汁四溅，伤到附近敌人。','现实里是汤包老大哥，人气超高。'],
 ['叉烧包',30,150,9,40,16,0,.5,'#f08a8a','我是叉烧包','开口笑，一边笑一边挥拳。','攻速快、攻击高，还会超车，主力输出。','港式早茶必点，人气第一梯队。'],
 ['流沙包',38,135,7,24,16,0,.8,'#ffc83d','我是流沙包','咬一口会喷，是包子界的小火山。','死后流出流沙，范围伤害很高，别让它死在自己人堆里。','网红爆款，人气很高，就是烫嘴。'],
-['大肉包',45,0,0,0,0,0,0,'#d9a066','我是大肉包','太大了，肉都装不下，只好发射出去。','炸弹：买完用手指拖动瞄准，有瞄准线，松手发射，落地大范围爆炸。','肉多料足，吃一个顶饱，人气很高。'],
-['人肉包',80,900,20,16,16,0,.8,'#a31d2b','我是人肉包','包子界大魔王，据说修炼成精，连蒸笼都怕它。','血最厚攻最高，半血成精：变大、攻速翻倍、会回血。','现实里只存在于传说和电影，吃不到，人气为零。']];
+['大肉包',110,0,0,0,0,0,0,'#d9a066','我是大肉包','太大了，肉都装不下，只好发射出去。','炸弹：买完点战场上想打的位置，它就飞过去在那里大范围爆炸。','肉多料足，吃一个顶饱，人气很高。'],
+['人肉包',80,900,20,16,16,0,.8,'#a31d2b','我是人肉包','包子界大魔王，据说修炼成精，连蒸笼都怕它。','血最厚攻最高，半血成精：变大、攻速翻倍、会回血。塔前同时只有1个出手。','现实里只存在于传说和电影，吃不到，人气为零。']];
 // 马拉松模式战斗中用金币买的：名字,价格
-var SPS=[['点击×2',300],['包子宴会',210],['回血',60]];
+var SPS=[['点击×2',300],['包子宴会',210],['回血',70]];
 // 商店道具（用包子币买，只能在人机对战里用）：名字,说明,价格,按钮短名
 var ITEMS=[
 ['⚡点击×2','25秒内每次点击赚双倍',50,'⚡×2'],
@@ -81,15 +97,16 @@ var save={b:0,inv:[0,0,0,0]};
 try{var j=JSON.parse(localStorage.getItem('bunwar_save'));if(j&&typeof j.b==='number'&&Array.isArray(j.inv)){save.b=j.b;for(var q=0;q<4;q++)save.inv[q]=+j.inv[q]||0}}catch(e){}
 function persist(){try{localStorage.setItem('bunwar_save',JSON.stringify(save))}catch(e){}}
 
-var st='menu',mode=-1,mar=0,BMAX=BHP,boostT=0,buff=1,auto=0,autoAcc=0,uid=0,mul=[1,1],bought=[0,0];
-var coins=[0,0],bases=[BHP,BHP],units=[],proj=[],fx=[],pend=[0,0],aims=[],A={acc:0,want:-1,rate:0};
-var app=document.getElementById('app'),ov=document.getElementById('ov'),P=[];
+var st='menu',paused=false,mode=-1,mar=0,BMAX=BHP,boostT=0,buff=1,auto=0,autoAcc=0,uid=0,mul=[1,1],bought=[0,0];
+var coins=[0,0],bases=[BHP,BHP],units=[],proj=[],fx=[],dm=[],pend=[0,0],scr=[0,0],spam=[[],[]],spamNext=[0,0];
+var slots=[CAP,CAP],ren=[1,1],zc=[0,0],A={acc:0,want:-1,rate:0},adTimer=0,FL=false;
+var app=document.getElementById('app'),ov=document.getElementById('ov'),cf=document.getElementById('cf'),P=[];
 function say(t){try{var s=window.speechSynthesis;if(!s)return;s.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=1.2;s.speak(u)}catch(e){}}
 function mk(side,el){
   el.innerHTML='<button class="work">打工赚钱 <small></small></button><div class="items"></div><div class="grid"></div><div class="md"><b></b><p></p><button>关闭</button></div>';
   var g=el.querySelector('.grid'),md=el.querySelector('.md'),bs=[],sbs=[],its=[];
   U.forEach(function(u,i){
-    var d=document.createElement('div');d.className='b'+(i==6?' bomb':'');
+    var d=document.createElement('div');d.className='b';
     d.innerHTML='<button>'+u[0]+(i==6?'💣':'')+'<br>'+u[1]+'</button><i>…</i>';
     d.firstChild.addEventListener('pointerdown',function(e){e.preventDefault();buy(side,i)});
     d.lastChild.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();
@@ -114,29 +131,35 @@ function mk(side,el){
   }
   md.querySelector('button').addEventListener('pointerdown',function(e){e.preventDefault();md.style.display='none'});
   var w=el.querySelector('.work');
-  w.addEventListener('pointerdown',function(e){e.preventDefault();
-    if(st==='play')coins[side]+=mul[side]*(side==0&&mode>=0&&boostT>0?2:1)});
+  w.addEventListener('pointerdown',function(e){
+    e.preventDefault();if(st!=='play'||paused)return;
+    coins[side]+=mul[side]*(side==0&&mode>=0&&boostT>0?2:1);
+    // 5秒内点55次，说一句（20秒内不重复）
+    var n=Date.now(),a=spam[side];a.push(n);while(a.length&&n-a[0]>5000)a.shift();
+    if(a.length>=55&&n>spamNext[side]){spamNext[side]=n+20000;a.length=0;say('手不酸吗，按那么多次？')}
+  });
   P.push({el:el,sm:w.querySelector('small'),bs:bs,sbs:sbs,its:its});
 }
 mk(0,document.getElementById('pp0'));mk(1,document.getElementById('pp1'));
-  var cs=[0,1].map(function(side){var cv=document.getElementById('c'+side);return {side:side,cv:cv,x:cv.getContext('2d'),w:0,h:0,d:1}});
+
+var cs=[0,1].map(function(side){var cv=document.getElementById('c'+side);return {side:side,cv:cv,x:cv.getContext('2d'),w:0,h:0,d:1}});
 function size(){cs.forEach(function(c){c.d=window.devicePixelRatio||1;c.w=c.cv.clientWidth;c.h=c.cv.clientHeight;c.cv.width=c.w*c.d;c.cv.height=c.h*c.d})}
 addEventListener('resize',size);
 
 function buy(side,i){
-  if(st!=='play'||(mar&&i==6)||coins[side]<U[i][1])return;
+  if(st!=='play'||paused||coins[side]<U[i][1])return;
   coins[side]-=U[i][1];say(U[i][9]);
   if(i==6)pend[side]++;else spawn(side,i);
 }
 function buySp(side,k){
-  if(st!=='play'||!mar||coins[side]<SPS[k][1])return;
+  if(st!=='play'||paused||!mar||coins[side]<SPS[k][1])return;
   if(k==0){if(bought[side])return;bought[side]=1;mul[side]=2}
-  else if(k==1){for(var i=0;i<8;i++)if(i!=6)spawn(side,i);say('包子宴会')}
-  else if(k==2){if(bases[side]>=BMAX)return;bases[side]=Math.min(BMAX,bases[side]+BHP/2)}
+  else if(k==1){for(var i=0;i<8;i++){if(i==6)pend[side]++;else spawn(side,i)}say('包子宴会')}
+  else if(k==2){if(bases[side]>=BMAX)return;bases[side]=Math.min(BMAX,bases[side]+BMAX*.05)}
   coins[side]-=SPS[k][1];
 }
 function useItem(k){
-  if(st!=='play'||mode<0||save.inv[k]<1)return;
+  if(st!=='play'||paused||mode<0||save.inv[k]<1)return;
   if(k==0)boostT+=25;
   else if(k==1){
     if(buff>1)return;buff=1.3;
@@ -151,20 +174,23 @@ function spawn(side,i){
   units.push({id:uid++,side:side,i:i,hp:u[2]*m,max:u[2]*m,atk:u[3]*m,spd:u[4],range:u[5],cd0:u[7],cd:0,row:0,jy:Math.random()*14,aw:0,sc:1,x:BX[side],fl:0,ft:0});
 }
 function cdOf(u){return u.cd0*(u.aw?.5:1)}
+// 伤害数字：att是出手的一方，0红1蓝
+function dmgNum(x,row,v,att){dm.push({x:x,row:row,v:Math.round(v),t:.8,att:att});if(dm.length>50)dm.shift()}
+function hitBase(o,v,att){bases[o]-=v;dmgNum(BX[o],0,v,att)}
 function aoe(x,rad,dmg,own){
-  units.slice().forEach(function(e){if(e.side!==own&&e.hp>0&&Math.abs(e.x-x)<=rad)hit(e,dmg)});
-  var o=1-own;if(Math.abs(BX[o]-x)<=rad+18)bases[o]-=dmg;
+  units.slice().forEach(function(e){if(e.side!==own&&e.hp>0&&Math.abs(e.x-x)<=rad)hit(e,dmg,own)});
+  var o=1-own;if(Math.abs(BX[o]-x)<=rad+18)hitBase(o,dmg,own);
   fx.push({x:x,r:rad,t:.4});
 }
-function hit(e,d){
-  if(e.hp<=0)return;e.hp-=d;
+function hit(e,d,att){
+  if(e.hp<=0)return;e.hp-=d;dmgNum(e.x,e.row,d,att);
   if(e.i==7&&!e.aw&&e.hp>0&&e.hp<=e.max/2){e.aw=1;e.sc=1.4;say('我成精了')}
   if(e.hp<=0){if(e.i==5)aoe(e.x,60,100,e.side);else if(e.i==3)aoe(e.x,45,40,e.side)}
 }
-// 这一排前面22以内有没有自己人挡着
+// 这一排前面22以内有没有自己人挡着（远程的不算）
 function blk(u,row,d){
   for(var k=0;k<units.length;k++){var v=units[k];
-    if(v===u||v.side!==u.side||v.hp<=0||v.row!==row)continue;
+    if(v===u||v.side!==u.side||v.hp<=0||v.row!==row||v.range>60)continue; // 远程的椰丝包不挡路
     var dx=(v.x-u.x)*d;
     if((dx>.5&&dx<22)||(Math.abs(dx)<=.5&&v.id<u.id))return true;
   }return false;
@@ -173,33 +199,64 @@ function blk(u,row,d){
 function near(u,row){
   return units.some(function(v){return v!==u&&v.side===u.side&&v.hp>0&&v.row===row&&Math.abs(v.x-u.x)<22});
 }
+// 这一排前方lim以内最近的敌人
+function foe(u,row,d,lim){
+  var t=null,bd=1e9;
+  units.forEach(function(e){
+    if(e.side!==u.side&&e.hp>0&&e.row===row){var x=(e.x-u.x)*d;
+      if(x>=-30&&x<=lim&&Math.abs(x)<bd){bd=Math.abs(x);t=e}}});
+  return t?{e:t,x:bd}:null;
+}
+// 第一排前后22以内有没有人（自己人或敌人）
+function any0(u){return units.some(function(v){return v!==u&&v.hp>0&&v.row===0&&Math.abs(v.x-u.x)<22})}
+function launchBomb(side,tx){
+  var x0=BX[side]+(side?-24:24);tx=Math.max(10,Math.min(W-10,tx));
+  var T=.6+Math.abs(tx-x0)/700;
+  proj.push({x:x0,h:30,vx:(tx-x0)/T,vy:(.5*G*T*T-30)/T,side:side,t:0,T:T,tx:tx});
+}
 function update(dt){
   if(boostT>0)boostT=Math.max(0,boostT-dt);
   if(auto){autoAcc+=5*dt;while(autoAcc>=1){autoAcc--;coins[0]++}}
+  slots=[CAP,CAP];ren=[1,1];zc=[0,0];
+  units.forEach(function(u){if(u.i==2&&(BX[1-u.side]-u.x)*(u.side?-1:1)<ZN)zc[u.side]++});
   units.slice().forEach(function(u){
-    if(u.hp<=0)return;var d=u.side?-1:1;u.cd-=dt;u.fl-=dt;
+    if(u.hp<=0)return;
+    var d=u.side?-1:1,o=1-u.side;u.cd-=dt;u.fl-=dt;
     if(u.aw)u.hp=Math.min(u.max,u.hp+18*dt);
-    var t=null,bd=1e9;
-    units.forEach(function(e){if(e.side!==u.side&&e.hp>0){var x=(e.x-u.x)*d;if(x>=-30&&x<bd){bd=x;t=e}}});
-    if(t&&bd<=u.range){
-      if(u.cd<=0){hit(t,u.atk);u.cd=cdOf(u);if(u.range>60){u.fl=.12;u.ft=t.x}}
-    }else if((BX[1-u.side]-u.x)*d<=u.range+20){
-      if(u.cd<=0){bases[1-u.side]-=u.atk;u.cd=cdOf(u)}
-    }else{
-      // 被顶住（或想超车）就跳去第二排，超过去了再回第一排
-      var nb=Math.abs(BX[1-u.side]-u.x)<70; // 快到对方塔了，可以挤在一起
-      if(u.row==0){if(!nb&&blk(u,0,d)&&!near(u,1))u.row=1}
-      else if(nb||!near(u,0))u.row=0;
-      if(nb||!blk(u,u.row,d))u.x+=d*u.spd*dt;
+    var rem=(BX[o]-u.x)*d,inz=rem<ZN,f=foe(u,u.row,d,1e9),want=0;
+    if(f&&f.x<=u.range)want=1;else if(rem<=u.range+20)want=2;
+    // 塔前：同时最多5个出手，其中人肉包最多1个
+    if(want&&inz){
+      if(u.i==7&&ren[u.side]<1)want=-1;
+      else if(slots[u.side]<1)want=-1;
+      else{slots[u.side]--;if(u.i==7)ren[u.side]--}
+    }
+    if(want>0){
+      if(u.cd<=0){
+        if(want==1){hit(f.e,u.atk,u.side);if(u.range>60){u.fl=.12;u.ft=f.e.x}}
+        else hitBase(o,u.atk,u.side);
+        u.cd=cdOf(u);
+      }
+    }else if(want==0){
+      var nx=u.x+d*u.spd*dt;
+      if(inz)u.row=0; // 塔前全部挤在一起，不分排
+      else if(u.row==0){ // 被顶住就绕去第二排；或第二排有空位时，去迎战第二排的敌人
+        if((blk(u,0,d)&&!near(u,1))||(foe(u,1,d,60)&&!blk(u,1,d)&&!near(u,1)))u.row=1;
+      }else if(!any0(u)&&(!foe(u,1,d,80)||blk(u,1,d)))u.row=0; // 打完了、或在第二排也被顶住，就回第一排
+      var willIn=(BX[o]-nx)*d<ZN;
+      if(u.i==2&&!inz&&willIn&&zc[u.side]>=CAP)return; // 塔前椰丝包最多5个
+      if(inz||!blk(u,u.row,d)){u.x=nx;if(u.i==2&&!inz&&willIn)zc[u.side]++}
     }
   });
   units=units.filter(function(u){return u.hp>0});
   proj=proj.filter(function(p){
-    p.x+=p.vx*dt;p.h+=p.vy*dt;p.vy-=G*dt;
-    if(p.h<=0||p.x<-50||p.x>W+50){aoe(p.x,70,300,p.side);return false}
+    p.t+=dt;p.x+=p.vx*dt;p.h+=p.vy*dt;p.vy-=G*dt;
+    if(p.t>=p.T){aoe(p.tx,70,300,p.side);return false}
     return true;
   });
   fx.forEach(function(f){f.t-=dt});fx=fx.filter(function(f){return f.t>0});
+  dm.forEach(function(m){m.t-=dt});dm=dm.filter(function(m){return m.t>0});
+  for(var s=0;s<2;s++)if(!scr[s]&&bases[s]>0&&bases[s]<BMAX*.3){scr[s]=1;say('啊！要死了要死了！')}
   if(bases[0]<=0||bases[1]<=0)finish();
 }
 function ai(dt){
@@ -211,41 +268,29 @@ function ai(dt){
     coins[1]-=u[1];say(u[9]);
     if(A.want==6){
       var en=units.filter(function(e){return e.side==0});
-      var tx=en.length?en[Math.floor(Math.random()*en.length)].x:BX[0];
-      var dd=Math.max(80,Math.abs(BX[1]-24-tx)),v=Math.sqrt(G*dd)*.707;
-      proj.push({x:BX[1]-24,h:30,vx:-v,vy:v,side:1});
+      launchBomb(1,en.length?en[Math.floor(Math.random()*en.length)].x:BX[0]);
     }else spawn(1,A.want);
     A.want=-1;
   }
 }
-function vel(a,s){
-  var dx=(a.cx-a.sx)/s,dy=(a.cy-a.sy)/s,d=Math.hypot(dx,dy);
-  if(d<1)return[0,0];var v=Math.min(620,d*3);
-  return[-dx/d*v,dy/d*v];
-}
-function loc(c,e){var r=c.cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-  if(c.side){x=r.width-x;y=r.height-y}return[x,y]}
+// 买了大肉包后，点自己那条战场上想打的位置就发射
 cs.forEach(function(c){
   c.cv.addEventListener('pointerdown',function(e){
-    if(st!=='play'||pend[c.side]<1||(c.side&&mode>=0))return;
-    e.preventDefault();c.cv.setPointerCapture(e.pointerId);
-    var p=loc(c,e);aims[c.side]={sx:p[0],sy:p[1],cx:p[0],cy:p[1],id:e.pointerId};
+    if(st!=='play'||paused||pend[c.side]<1||(c.side&&mode>=0))return;
+    e.preventDefault();
+    var r=c.cv.getBoundingClientRect();pend[c.side]--;
+    launchBomb(c.side,(e.clientX-r.left)/(c.w/W));
   });
-  c.cv.addEventListener('pointermove',function(e){
-    var a=aims[c.side];if(!a||a.id!==e.pointerId)return;
-    var p=loc(c,e);a.cx=p[0];a.cy=p[1];
-  });
-  function up(e){
-    var a=aims[c.side];if(!a||a.id!==e.pointerId)return;
-    aims[c.side]=null;
-    if(st!=='play'||Math.hypot(a.cx-a.sx,a.cy-a.sy)<8)return;
-    var v=vel(a,c.w/W);pend[c.side]--;
-    proj.push({x:BX[c.side]+(c.side?-24:24),h:30,vx:v[0],vy:v[1],side:c.side});
- }
-    c.cv.addEventListener('pointerup',up);c.cv.addEventListener('pointercancel',up);
 });
 
 function rowY(h,r){return h*(r?.58:.86)}
+// 写字：上面那条画面是左右镜像的，字要翻回来
+function tx(c,t,x,y,font,fill,stk){
+  c.save();c.translate(x,y);if(FL)c.scale(-1,1);
+  c.font=font;c.textAlign='center';
+  if(stk){c.lineWidth=3;c.strokeStyle=stk;c.strokeText(t,0,0)}
+  c.fillStyle=fill;c.fillText(t,0,0);c.restore();
+}
 function bun(c,X,Y,r,col,ch,aw){
   c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.ellipse(X,Y,r,r*.28,0,0,7);c.fill();
   c.fillStyle=col;c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=1;
@@ -253,15 +298,16 @@ function bun(c,X,Y,r,col,ch,aw){
   c.beginPath();for(var k=-1;k<2;k++){c.moveTo(X+k*r*.3,Y-r*1.45);c.lineTo(X+k*r*.12,Y-r*1.05)}c.stroke();
   c.fillStyle=aw?'#f00':'#222';
   [-1,1].forEach(function(q){c.beginPath();c.arc(X+q*r*.3,Y-r*.85,r*.12,0,7);c.fill()});
-  if(ch){c.fillStyle=col=='#a31d2b'?'#fff':'#333';c.font='bold '+(r*.6)+'px sans-serif';c.textAlign='center';c.fillText(ch,X,Y-r*.22)}
+  if(ch)tx(c,ch,X,Y-r*.22,'bold '+(r*.6)+'px sans-serif',col=='#a31d2b'?'#fff':'#333');
 }
 function draw(cc){
   if(!cc.w)return;
   var c=cc.x,w=cc.w,h=cc.h,s=w/W,hz=h*.3,i;
-  c.setTransform(cc.d,0,0,cc.d,0,0);
+  FL=cc.side==1;
+  c.setTransform(FL?-cc.d:cc.d,0,0,cc.d,FL?w*cc.d:0,0);
   var g=c.createLinearGradient(0,0,0,hz);g.addColorStop(0,'#8fd3ff');g.addColorStop(1,'#e6f6ff');c.fillStyle=g;c.fillRect(0,0,w,hz);
   g=c.createLinearGradient(0,hz,0,h);g.addColorStop(0,'#9bd36a');g.addColorStop(1,'#5aa13a');c.fillStyle=g;c.fillRect(0,hz,w,h-hz);
-  c.strokeStyle='rgba(255,255,255,.4)';c.beginPath();c.moveTo(0,h*.6);c.lineTo(w,h*.6);c.stroke();
+  c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=1;c.beginPath();c.moveTo(0,h*.6);c.lineTo(w,h*.6);c.stroke();
   for(i=0;i<2;i++){
     var bx=BX[i]*s;c.fillStyle='#c68a4a';c.fillRect(bx-14*s,h*.86-46*s,28*s,46*s);
     c.fillStyle=i?'#2f6fed':'#e5484d';c.fillRect(bx-18*s,h*.86-56*s,36*s,10*s);
@@ -269,7 +315,7 @@ function draw(cc){
     c.fillStyle='rgba(0,0,0,.35)';c.fillRect(x0,4,bw,8);
     c.fillStyle=i?'#2f6fed':'#e5484d';c.fillRect(x0,4,bw*Math.max(0,bases[i])/BMAX,8);
   }
-  if(mode>=0){c.fillStyle='rgba(0,0,0,.6)';c.font='bold 13px sans-serif';c.textAlign='center';c.fillText('🤖 电脑  💰'+coins[1],w/2,24)}
+  if(mode>=0)tx(c,'🤖 电脑  💰'+coins[1],w/2,24,'bold 13px sans-serif','rgba(0,0,0,.6)');
   [1,0].forEach(function(r){
     units.filter(function(u){return u.row==r}).forEach(function(u){
       var X=u.x*s,Y=rowY(h,r)+u.jy*h/300,R=18*s*(r?.82:1)*u.sc;
@@ -278,21 +324,17 @@ function draw(cc){
       if(u.hp<u.max){c.fillStyle='#000a';c.fillRect(X-R,Y-R*1.8,R*2,3);c.fillStyle='#4caf50';c.fillRect(X-R,Y-R*1.8,R*2*u.hp/u.max,3)}
     });
   });
-  proj.forEach(function(p){bun(c,p.x*s,h*.86-p.h*s+6,7*s+3,'#d9a066','',0)});
-  fx.forEach(function(f){c.fillStyle='rgba(255,140,0,'+(f.t/.4*.6)+')';c.beginPath();c.arc(f.x*s,h*.86-8,f.r*s*(1.2-f.t/.4*.5),0,7);c.fill()});
-  [0,1].forEach(function(sd){
-    var a=aims[sd];if(!a)return;
-    var v=vel(a,s),x=BX[sd]+(sd?-24:24),hh=30,vy=v[1];
-    c.fillStyle='#fff';c.strokeStyle='#000';
-    for(var k=0;k<22;k++){
-      x+=v[0]*.07;hh+=vy*.07;vy-=G*.07;if(hh<0)break;
-      c.beginPath();c.arc(x*s,h*.86-hh*s,3,0,7);c.fill();c.stroke();
-    }
+  proj.forEach(function(p){
+    tx(c,'✖',p.tx*s,h*.86,'bold 16px sans-serif','#e5484d');
+    bun(c,p.x*s,h*.86-p.h*s+6,7*s+3,'#d9a066','',0);
   });
-  if(pend[cc.side]>0&&(cc.side==0||mode<0)){
-    c.fillStyle='#fff';c.strokeStyle='#000';c.lineWidth=3;c.font='bold 15px sans-serif';c.textAlign='center';
-    var tx='拖动发射 💣×'+pend[cc.side];c.strokeText(tx,w/2,h*.5);c.fillText(tx,w/2,h*.5);
-  }
+  fx.forEach(function(f){c.fillStyle='rgba(255,140,0,'+(f.t/.4*.6)+')';c.beginPath();c.arc(f.x*s,h*.86-8,f.r*s*(1.2-f.t/.4*.5),0,7);c.fill()});
+  dm.forEach(function(m){
+    c.globalAlpha=Math.min(1,m.t/.5);
+    tx(c,'-'+m.v,m.x*s,rowY(h,m.row)-38*s-(1-m.t/.8)*26,'bold '+Math.max(13,20*s)+'px sans-serif',m.att?'#2f6fed':'#e5484d','#fff');
+  });
+  c.globalAlpha=1;
+  if(pend[cc.side]>0&&(cc.side==0||mode<0))tx(c,'点战场任意位置发射 💣×'+pend[cc.side],w/2,h*.5,'bold 15px sans-serif','#fff','#000');
 }
 function lab(k){
   if(k==0)return boostT>0?'⚡'+Math.ceil(boostT)+'秒':ITEMS[0][3]+' ×'+save.inv[0];
@@ -310,8 +352,9 @@ function ui(){
   }
 }
 function menu(){
-  st='menu';
-  ov.innerHTML='<h1>🥟 包子大战</h1><div>🪙 包子币：'+save.b+'</div><button data-m="-1">双人对战</button><button data-m="-2">🏃 马拉松模式<br><small>双人 · 塔血×20 · 战斗中买道具</small></button><button data-m="0">人机·简单</button><button data-m="1">人机·中等</button><button data-m="2">人机·困难</button><button data-a="shop">🛒 商店</button><button data-a="mini">🎮 小游戏</button>';
+  st='menu';paused=false;clearInterval(adTimer);
+  app.classList.remove('playing');cf.style.display='none';
+  ov.innerHTML='<h1>🥟 包子大战</h1><div>🪙 包子币：'+save.b+'</div><button data-m="-1">双人对战</button><button data-m="-2">🏃 马拉松模式<br><small>双人 · 塔血×20 · 战斗中买道具</small></button><button data-m="0">人机·简单</button><button data-m="1">人机·中等</button><button data-m="2">人机·困难</button><button data-a="shop">🛒 商店</button>';
   ov.style.display='flex';
 }
 function shop(){
@@ -319,19 +362,14 @@ function shop(){
     return '<button data-s="'+k+'">'+it[0]+'　'+it[2]+'🪙<br><small>'+it[1]+'｜已有 '+save.inv[k]+'</small></button>';
   }).join('')+'<div style="font-size:14px">道具只能在人机对战里用<br>人机赢一局送 '+WIN_REWARD+' 包子币</div><button>返回</button>';
 }
-function mini(){
-  ov.innerHTML='<h1>🎮 小游戏</h1>'+LINKS.map(function(l){
-    return l[1]?'<a class="lk" href="'+l[1]+'" target="_blank" rel="noopener">'+l[0]+'</a>':'<span class="lk">'+l[0]+'（敬请期待）</span>';
-  }).join('')+'<button>返回</button>';
-}
 function start(m){
   mode=m;mar=(m==-2)?1:0;BMAX=mar?BHP*20:BHP;
-  coins=[0,0];bases=[BMAX,BMAX];units=[];proj=[];fx=[];pend=[0,0];aims=[];uid=0;
-  mul=[1,1];bought=[0,0];boostT=0;buff=1;auto=0;autoAcc=0;
+  coins=[0,0];bases=[BMAX,BMAX];units=[];proj=[];fx=[];dm=[];pend=[0,0];uid=0;
+  mul=[1,1];bought=[0,0];boostT=0;buff=1;auto=0;autoAcc=0;scr=[0,0];spam=[[],[]];spamNext=[0,0];
   A={acc:0,want:-1,rate:m>=0?RATE[m]:0};
-  app.classList.toggle('solo',m>=0);app.classList.toggle('mar',!!mar);size();
+  app.classList.toggle('solo',m>=0);app.classList.toggle('mar',!!mar);app.classList.add('playing');size();
   P.forEach(function(p){p.el.querySelector('.md').style.display='none'});
-  ov.style.display='none';st='play';
+  cf.style.display='none';paused=false;ov.style.display='none';st='play';
 }
 function finish(){
   if(st!=='play')return;st='over';
@@ -340,15 +378,31 @@ function finish(){
   var t0=win==0?'🏆 你赢了！':(mode>=0?'😵 电脑赢了':'😵 你输了');
   var t1=win==1?'🏆 你赢了！':'😵 你输了';
   if(mode>=0&&win==0){save.b+=WIN_REWARD;persist();extra='<div>+'+WIN_REWARD+' 🪙 包子币（共 '+save.b+'）</div>'}
-  ov.innerHTML=(mode<0?'<div class="tt rv">'+t1+'</div>':'')+'<div class="tt">'+t0+'</div>'+extra+'<button>回主菜单</button>';
+  ov.innerHTML=(mode<0?'<div class="tt rv">'+t1+'</div>':'')+'<div class="tt">'+t0+'</div>'+extra+'<button data-m="'+mode+'">再来一局</button><button data-a="exit">退出</button>';
   ov.style.display='flex';
 }
+// 退出后放5秒广告，倒数完出现 ✕，点 ✕ 回主菜单。真广告代码放进 .ad 这个方块里
+function showAd(){
+  st='ad';app.classList.remove('playing');cf.style.display='none';
+  var n=5,box='<div class="ad">📢 广告位<br><small>（这里放广告）</small></div>';
+  ov.innerHTML=box+'<div id="adt">'+n+'</div>';ov.style.display='flex';
+  clearInterval(adTimer);
+  adTimer=setInterval(function(){
+    n--;var t=document.getElementById('adt');
+    if(n>0){if(t)t.textContent=n;return}
+    clearInterval(adTimer);
+    ov.innerHTML=box+'<button id="adx" data-a="x">✕</button>';
+  },1000);
+}
+document.getElementById('qb').addEventListener('click',function(){if(st==='play'){paused=true;cf.style.display='flex'}});
+cf.querySelectorAll('.y').forEach(function(b){b.addEventListener('click',function(){showAd()})});
+cf.querySelectorAll('.n').forEach(function(b){b.addEventListener('click',function(){cf.style.display='none';paused=false})});
 ov.addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;var ds=b.dataset;
   if(ds.m!==undefined)start(+ds.m);
   else if(ds.s!==undefined){var k=+ds.s;if(save.b>=ITEMS[k][2]){save.b-=ITEMS[k][2];save.inv[k]++;persist()}shop()}
-  else if(ds.a==='mini')mini();
   else if(ds.a==='shop')shop();
+  else if(ds.a==='exit')showAd();
   else menu();
 });
 document.addEventListener('gesturestart',function(e){e.preventDefault()});
@@ -356,7 +410,7 @@ document.addEventListener('contextmenu',function(e){e.preventDefault()});
 var last=0;
 function loop(t){
   var dt=Math.min(.05,(t-last)/1000||0);last=t;
-  if(st==='play'){update(dt);ai(dt)}
+  if(st==='play'&&!paused){update(dt);ai(dt)}
   cs.forEach(draw);ui();requestAnimationFrame(loop);
 }
 size();menu();requestAnimationFrame(loop);
