@@ -56,7 +56,8 @@ span.lk{background:#999;color:#eee}
 #ov h1{margin:0 0 4px;font-size:36px}
 .tt{font-size:30px;font-weight:800}
 .rv{transform:rotate(180deg)}
-.ad{width:80%;max-width:360px;height:220px;border:3px dashed #fff;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1.6}
+.ad{font-size:20px;font-weight:800;line-height:1.5}
+.adimg{max-width:78%;max-height:46vh;border:3px solid #fff;border-radius:14px;object-fit:contain}
 #adt{font-size:30px;font-weight:800}
 #ov #adx{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px;width:44px;height:44px;padding:0;font-size:24px}
 </style>
@@ -76,7 +77,7 @@ span.lk{background:#999;color:#eee}
 </div>
 <script>
 (function(){
-var W=600,G=600,BX=[36,564],RATE=[4,6,8.5],BHP=1200,WIN_REWARD=35,ZN=130,CAP=5;
+var W=600,G=600,BX=[36,564],RATE=[4,6,8.5,18],BHP=1200,WIN_REWARD=35,ZN=130,CAP=5;
 // 小游戏链接：[名字, 网址]，网址留空就显示“敬请期待”
 var LINKS=[['67点击大赛','https://elykai333-oss.github.io/67dianjidasai/'],['兵种对推','https://elykai333-oss.github.io/-/']];
 // 名字,价格,血,攻,速度,射程,(空),攻击间隔,颜色,台词,搞笑,实战,现实人气
@@ -103,7 +104,7 @@ function persist(){try{localStorage.setItem('bunwar_save',JSON.stringify(save))}
 
 var st='menu',paused=false,mode=-1,mar=0,BMAX=BHP,boostT=0,buff=1,auto=0,autoAcc=0,uid=0,mul=[1,1],bought=[0,0];
 var coins=[0,0],bases=[BHP,BHP],units=[],proj=[],fx=[],dm=[],pend=[0,0],scr=[0,0],spam=[[],[]],spamNext=[0,0];
-var slots=[CAP,CAP],ren=[1,1],zc=[0,0],A={acc:0,want:-1,rate:0},adTimer=0,FL=false;
+var slots=[CAP,CAP],ren=[1,1],zc=[0,0],zn=[0,0],crowdNext=0,A={acc:0,want:-1,rate:0},adTimer=0,FL=false;
 var app=document.getElementById('app'),ov=document.getElementById('ov'),cf=document.getElementById('cf'),P=[];
 function say(t){try{var s=window.speechSynthesis;if(!s)return;s.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=1.2;s.speak(u)}catch(e){}}
 function mk(side,el){
@@ -221,8 +222,9 @@ function launchBomb(side,tx){
 function update(dt){
   if(boostT>0)boostT=Math.max(0,boostT-dt);
   if(auto){autoAcc+=5*dt;while(autoAcc>=1){autoAcc--;coins[0]++}}
-  slots=[CAP,CAP];ren=[1,1];zc=[0,0];
-  units.forEach(function(u){if(u.i==2&&(BX[1-u.side]-u.x)*(u.side?-1:1)<ZN)zc[u.side]++});
+  slots=[CAP,CAP];ren=[1,1];zc=[0,0];zn=[0,0];
+  units.forEach(function(u){var z=(BX[1-u.side]-u.x)*(u.side?-1:1)<ZN;if(z)zn[u.side]++;if(u.i==2&&z)zc[u.side]++});
+  if((zn[0]>7||zn[1]>7)&&Date.now()>crowdNext){crowdNext=Date.now()+15000;say('别买了别买了，要被挤爆了！')}
   units.slice().forEach(function(u){
     if(u.hp<=0)return;
     var d=u.side?-1:1,o=1-u.side;u.cd-=dt;u.fl-=dt;
@@ -358,7 +360,7 @@ function ui(){
 function menu(){
   st='menu';paused=false;clearInterval(adTimer);
   app.classList.remove('playing');cf.style.display='none';
-  ov.innerHTML='<h1>🥟 包子大战</h1><div>🪙 包子币：'+save.b+'</div><button data-m="-1">双人对战</button><button data-m="-2">🏃 马拉松模式<br><small>双人 · 塔血×20 · 战斗中买道具</small></button><button data-m="0">人机·简单</button><button data-m="1">人机·中等</button><button data-m="2">人机·困难</button><button data-a="shop">🛒 商店</button><button data-a="mini">🎮 小游戏</button>';
+  ov.innerHTML='<h1>🥟 包子大战</h1><div>🪙 包子币：'+save.b+'</div><button data-m="-1">双人对战</button><button data-m="-2">🏃 马拉松模式<br><small>双人 · 塔血×20 · 战斗中买道具</small></button><button data-m="0">人机·简单</button><button data-m="1">人机·中等</button><button data-m="2">人机·困难</button><button data-m="3">🔥 人机·地狱<br><small>电脑每秒+18金币</small></button><button data-a="shop">🛒 商店</button><button data-a="mini">🎮 小游戏</button>';
   ov.style.display='flex';
 }
 function shop(){
@@ -374,7 +376,7 @@ function mini(){
 function start(m){
   mode=m;mar=(m==-2)?1:0;BMAX=mar?BHP*20:BHP;
   coins=[0,0];bases=[BMAX,BMAX];units=[];proj=[];fx=[];dm=[];pend=[0,0];uid=0;
-  mul=[1,1];bought=[0,0];boostT=0;buff=1;auto=0;autoAcc=0;scr=[0,0];spam=[[],[]];spamNext=[0,0];
+  mul=[1,1];bought=[0,0];boostT=0;buff=1;auto=0;autoAcc=0;scr=[0,0];spam=[[],[]];spamNext=[0,0];crowdNext=0;
   A={acc:0,want:-1,rate:m>=0?RATE[m]:0};
   app.classList.toggle('solo',m>=0);app.classList.toggle('mar',!!mar);app.classList.add('playing');size();
   P.forEach(function(p){p.el.querySelector('.md').style.display='none'});
@@ -393,7 +395,7 @@ function finish(){
 // 退出后放3秒广告（会念一句话），倒数完出现 ✕，点 ✕ 回主菜单。广告内容在下面 box 那一行改
 function showAd(){
   st='ad';app.classList.remove('playing');cf.style.display='none';
-  var n=3,box='<div class="ad">🎮 这是Nico做的游戏<br>非常好玩！<br><small>点击下方按钮即可</small></div><a class="lk" href="https://run-from-sim.ai.studio/" target="_blank" rel="noopener">▶ 去玩</a>';
+  var n=3,box='<div class="ad">🎮 这是Nico做的游戏，非常好玩！</div><img class="adimg" src="sim-ad.jpg" alt="" onerror="this.style.display=\'none\'"><a class="lk" href="https://run-from-sim.ai.studio/" target="_blank" rel="noopener">▶ 去玩</a>';
   ov.innerHTML=box+'<div id="adt">'+n+'</div>';ov.style.display='flex';
   say('这是Nico做的游戏，非常好玩，点击下方按钮即可！');
   clearInterval(adTimer);
