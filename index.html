@@ -60,6 +60,7 @@ span.lk{background:#999;color:#eee}
 .adimg{max-width:78%;max-height:46vh;border:3px solid #fff;border-radius:14px;object-fit:contain}
 #adt{font-size:30px;font-weight:800}
 #ov #adx{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px;width:44px;height:44px;padding:0;font-size:24px}
+.turn-indicator{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.8);color:#fff;padding:20px 40px;border-radius:20px;font-size:24px;font-weight:800;z-index:10;pointer-events:none}
 </style>
 </head>
 <body>
@@ -77,36 +78,77 @@ span.lk{background:#999;color:#eee}
 </div>
 <script>
 (function(){
-var W=600,G=600,BX=[36,564],RATE=[4,6,8.5,18],BHP=1200,WIN_REWARD=35,ZN=130,CAP=5;
-// 小游戏链接：[名字, 网址]，网址留空就显示“敬请期待”
+var W=600,G=600,BX=[36,564],RATE=[4,6,8.5,18],BHP=1200,WIN_REWARD=[20,30,40,70],ZN=130,CAP=5;
 var LINKS=[['67点击大赛','https://elykai333-oss.github.io/67dianjidasai/'],['兵种对推','https://elykai333-oss.github.io/-/']];
-// 名字,价格,血,攻,速度,射程,(空),攻击间隔,颜色,台词,搞笑,实战,现实人气
 var U=[
-['菜包',5,60,2,45,16,0,.7,'#7fcf6a','我是菜包','天天被夸健康，但没人第一个拿它。','便宜、跑得快，会超车，靠人海战术。','早餐摊常客，素食党的心头好，人气中等。'],
-['豆沙包',10,105,3,38,16,0,.8,'#8a5a78','我是豆沙包','甜到粘牙，打架像在送甜点。','跑得快会超车，血量比菜包厚一点。','甜党最爱，老少皆宜，人气很高。'],
-['椰丝包',16,75,5,24,90,0,.9,'#f4f1e6','我是椰丝包','一动就掉椰丝，走过的地方像下雪。','远程输出，站在后面撒椰丝，塔前最多挤5个。','人气两极：爱的狂爱，不爱的会挑掉。'],
-['上海包',23,180,4,22,16,0,.8,'#f2d9a6','阿拉是上海包','一开口就是“阿拉侬”，谁听了都想笑。','血厚，被打爆时汤汁四溅，伤到附近敌人。','现实里是汤包老大哥，人气超高。'],
-['叉烧包',30,150,9,40,16,0,.5,'#f08a8a','我是叉烧包','开口笑，一边笑一边挥拳。','攻速快、攻击高，还会超车，主力输出。','港式早茶必点，人气第一梯队。'],
-['流沙包',38,135,7,24,16,0,.8,'#ffc83d','我是流沙包','咬一口会喷，是包子界的小火山。','死后流出流沙，范围伤害很高，别让它死在自己人堆里。','网红爆款，人气很高，就是烫嘴。'],
-['大肉包',110,0,0,0,0,0,0,'#d9a066','我是大肉包','太大了，肉都装不下，只好发射出去。','炸弹：买完点战场上想打的位置，它就飞过去在那里大范围爆炸。','肉多料足，吃一个顶饱，人气很高。'],
-['人肉包',80,900,20,16,16,0,.8,'#a31d2b','我是人肉包','包子界大魔王，据说修炼成精，连蒸笼都怕它。','血最厚攻最高，半血成精：变大、攻速翻倍、会回血。塔前同时只有1个出手。','现实里只存在于传说和电影，吃不到，人气为零。']];
-// 马拉松模式战斗中用金币买的：名字,价格
+['菜包',5,60,2,45,16,0,.7,'#7fcf6a','菜包','天天被夸健康，但没人第一个拿它。','便宜、跑得快，会超车，靠人海战术。','早餐摊常客，素食党的心头好，人气中等。'],
+['豆沙包',10,105,3,38,16,0,.8,'#8a5a78','豆沙包','甜到粘牙，打架像在送甜点。','跑得快会超车，血量比菜包厚一点。','甜党最爱，老少皆宜，人气很高。'],
+['椰丝包',16,75,5,24,90,0,.9,'#f4f1e6','椰丝包','一动就掉椰丝，走过的地方像下雪。','远程输出，站在后面撒椰丝，塔前最多挤5个。','人气两极：爱的狂爱，不爱的会挑掉。'],
+['上海包',23,180,4,22,16,0,.8,'#f2d9a6','上海包','一开口就是"阿拉侬"，谁听了都想笑。','血厚，被打爆时汤汁四溅，伤到附近敌人。','现实里是汤包老大哥，人气超高。'],
+['叉烧包',30,150,9,40,16,0,.5,'#f08a8a','叉烧包','开口笑，一边笑一边挥拳。','攻速快、攻击高，还会超车，主力输出。','港式早茶必点，人气第一梯队。'],
+['流沙包',38,135,7,24,16,0,.8,'#ffc83d','流沙包','咬一口会喷，是包子界的小火山。','死后流出流沙，范围伤害很高，别让它死在自己人堆里。','网红爆款，人气很高，就是烫嘴。'],
+['大肉包',110,0,0,0,0,0,0,'#d9a066','大肉包','太大了，肉都装不下，只好发射出去。','炸弹：买完点战场上想打的位置，它就飞过去在那里大范围爆炸。','肉多料足，吃一个顶饱，人气很高。'],
+['人肉包',80,900,20,16,16,0,.8,'#a31d2b','人肉包','包子界大魔王，据说修炼成精，连蒸笼都怕它。','血最厚攻最高，半血成精：变大、攻速翻倍、会回血。塔前同时只有1个出手。','现实里只存在于传说和电影，吃不到，人气为零。']];
 var SPS=[['点击×2',300],['包子宴会',210],['回血',70]];
-// 商店道具（用包子币买，只能在人机对战里用）：名字,说明,价格,按钮短名
 var ITEMS=[
 ['⚡点击×2','25秒内每次点击赚双倍',50,'⚡×2'],
 ['🧺超级蒸笼','本局你的包子血量和攻击+30%',100,'🧺强化'],
 ['❤️恢复血量','基地血量恢复到满',200,'❤️回血'],
 ['🤖自动打工','本局每秒自动赚5金币',200,'🤖自动']];
-var save={b:0,inv:[0,0,0,0]};
-try{var j=JSON.parse(localStorage.getItem('bunwar_save'));if(j&&typeof j.b==='number'&&Array.isArray(j.inv)){save.b=j.b;for(var q=0;q<4;q++)save.inv[q]=+j.inv[q]||0}}catch(e){}
+var save={b:0,inv:[0,0,0,0],mute:false,lang:'zh-CN',turnTime:30};
+try{var j=JSON.parse(localStorage.getItem('bunwar_save'));if(j&&typeof j.b==='number'&&Array.isArray(j.inv)){save.b=j.b;for(var q=0;q<4;q++)save.inv[q]=+j.inv[q]||0;if(typeof j.mute==='boolean')save.mute=j.mute;if(typeof j.lang==='string')save.lang=j.lang;if(typeof j.turnTime==='number')save.turnTime=j.turnTime}}catch(e){}
 function persist(){try{localStorage.setItem('bunwar_save',JSON.stringify(save))}catch(e){}}
+
+// === 智能语音队列系统 ===
+var speechQueue = [];
+var isSpeaking = false;
+var lastSpeakEnd = 0;
+
+function say(t) {
+  if(save.mute) return;
+  try {
+    var s = window.speechSynthesis;
+    if (!s) return;
+    if (speechQueue.length >= 3) speechQueue.shift();
+    speechQueue.push(t);
+    processSpeech();
+  } catch(e) {}
+}
+
+function processSpeech() {
+  var s = window.speechSynthesis;
+  if (!s || isSpeaking || speechQueue.length === 0) return;
+  var now = Date.now();
+  var minGap = 600;
+  if (now - lastSpeakEnd < minGap) {
+    setTimeout(processSpeech, minGap - (now - lastSpeakEnd));
+    return;
+  }
+  isSpeaking = true;
+  s.cancel();
+  var text = speechQueue.shift();
+  var u = new SpeechSynthesisUtterance(text);
+  u.lang = save.lang;
+  u.rate = 1.2;
+  u.onend = function() {
+    isSpeaking = false;
+    lastSpeakEnd = Date.now();
+    setTimeout(processSpeech, 100);
+  };
+  u.onerror = function() {
+    isSpeaking = false;
+    lastSpeakEnd = Date.now();
+    setTimeout(processSpeech, 100);
+  };
+  s.speak(u);
+}
 
 var st='menu',paused=false,mode=-1,mar=0,BMAX=BHP,boostT=0,buff=1,auto=0,autoAcc=0,uid=0,mul=[1,1],bought=[0,0];
 var coins=[0,0],bases=[BHP,BHP],units=[],proj=[],fx=[],dm=[],pend=[0,0],scr=[0,0],spam=[[],[]],spamNext=[0,0];
 var slots=[CAP,CAP],ren=[1,1],zc=[0,0],zn=[0,0],crowdNext=0,A={acc:0,want:-1,rate:0},adTimer=0,FL=false;
+var turnMode=0,turnTimer=0,turnSide=0,turnUnlocked=false;
 var app=document.getElementById('app'),ov=document.getElementById('ov'),cf=document.getElementById('cf'),P=[];
-function say(t){try{var s=window.speechSynthesis;if(!s)return;s.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=1.2;s.speak(u)}catch(e){}}
+
 function mk(side,el){
   el.innerHTML='<button class="work">打工赚钱 <small></small></button><div class="items"></div><div class="grid"></div><div class="md"><b></b><p></p><button>关闭</button></div>';
   var g=el.querySelector('.grid'),md=el.querySelector('.md'),bs=[],sbs=[],its=[];
@@ -138,10 +180,10 @@ function mk(side,el){
   var w=el.querySelector('.work');
   w.addEventListener('pointerdown',function(e){
     e.preventDefault();if(st!=='play'||paused)return;
+    if(turnMode&&!turnUnlocked&&turnSide!==side)return;
     coins[side]+=mul[side]*(side==0&&mode>=0&&boostT>0?2:1);
-    // 5秒内点55次，说一句（20秒内不重复）
     var n=Date.now(),a=spam[side];a.push(n);while(a.length&&n-a[0]>5000)a.shift();
-    if(a.length>=55&&n>spamNext[side]){spamNext[side]=n+20000;a.length=0;say('手不酸吗，按那么多次？')}
+    if(a.length>=55&&n>spamNext[side]){spamNext[side]=n+60000;a.length=0;say('手不酸吗，按那么多次？')}
   });
   P.push({el:el,sm:w.querySelector('small'),bs:bs,sbs:sbs,its:its});
 }
@@ -153,11 +195,13 @@ addEventListener('resize',size);
 
 function buy(side,i){
   if(st!=='play'||paused||coins[side]<U[i][1])return;
+  if(turnMode&&!turnUnlocked&&turnSide!==side)return;
   coins[side]-=U[i][1];say(U[i][9]);
   if(i==6)pend[side]++;else spawn(side,i);
 }
 function buySp(side,k){
   if(st!=='play'||paused||!mar||coins[side]<SPS[k][1])return;
+  if(turnMode&&!turnUnlocked&&turnSide!==side)return;
   if(k==0){if(bought[side])return;bought[side]=1;mul[side]=2}
   else if(k==1){for(var i=0;i<8;i++){if(i==6)pend[side]++;else spawn(side,i)}say('包子宴会')}
   else if(k==2){if(bases[side]>=BMAX)return;bases[side]=Math.min(BMAX,bases[side]+BMAX*.05)}
@@ -179,7 +223,6 @@ function spawn(side,i){
   units.push({id:uid++,side:side,i:i,hp:u[2]*m,max:u[2]*m,atk:u[3]*m,spd:u[4],range:u[5],cd0:u[7],cd:0,row:0,jy:Math.random()*14,aw:0,sc:1,x:BX[side],fl:0,ft:0});
 }
 function cdOf(u){return u.cd0*(u.aw?.5:1)}
-// 伤害数字：att是出手的一方，0红1蓝
 function dmgNum(x,row,v,att){dm.push({x:x,row:row,v:Math.round(v),t:.8,att:att});if(dm.length>50)dm.shift()}
 function hitBase(o,v,att){bases[o]-=v;dmgNum(BX[o],0,v,att)}
 function aoe(x,rad,dmg,own){
@@ -192,19 +235,16 @@ function hit(e,d,att){
   if(e.i==7&&!e.aw&&e.hp>0&&e.hp<=e.max/2){e.aw=1;e.sc=1.4;say('我成精了')}
   if(e.hp<=0){if(e.i==5)aoe(e.x,60,100,e.side);else if(e.i==3)aoe(e.x,45,40,e.side)}
 }
-// 这一排前面22以内有没有自己人挡着（远程的不算）
 function blk(u,row,d){
   for(var k=0;k<units.length;k++){var v=units[k];
-    if(v===u||v.side!==u.side||v.hp<=0||v.row!==row||v.range>60)continue; // 远程的椰丝包不挡路
+    if(v===u||v.side!==u.side||v.hp<=0||v.row!==row||v.range>60)continue;
     var dx=(v.x-u.x)*d;
     if((dx>.5&&dx<22)||(Math.abs(dx)<=.5&&v.id<u.id))return true;
   }return false;
 }
-// 这一排前后22以内有没有自己人
 function near(u,row){
   return units.some(function(v){return v!==u&&v.side===u.side&&v.hp>0&&v.row===row&&Math.abs(v.x-u.x)<22});
 }
-// 这一排前方lim以内最近的敌人
 function foe(u,row,d,lim){
   var t=null,bd=1e9;
   units.forEach(function(e){
@@ -212,26 +252,51 @@ function foe(u,row,d,lim){
       if(x>=-30&&x<=lim&&Math.abs(x)<bd){bd=Math.abs(x);t=e}}});
   return t?{e:t,x:bd}:null;
 }
-// 第一排前后22以内有没有人（自己人或敌人）
 function any0(u){return units.some(function(v){return v!==u&&v.hp>0&&v.row===0&&Math.abs(v.x-u.x)<22})}
 function launchBomb(side,tx){
   var x0=BX[side]+(side?-24:24);tx=Math.max(10,Math.min(W-10,tx));
   var T=.6+Math.abs(tx-x0)/700;
   proj.push({x:x0,h:30,vx:(tx-x0)/T,vy:(.5*G*T*T-30)/T,side:side,t:0,T:T,tx:tx});
+  say('起飞啦');
 }
+
+// 检测是否有敌人靠近塔
+function hasEnemyNearTower(side){
+  var o=1-side;
+  for(var k=0;k<units.length;k++){
+    var u=units[k];
+    if(u.side===o&&u.hp>0){
+      var rem=(BX[side]-u.x)*(side?1:-1);
+      if(rem<ZN)return true;
+    }
+  }
+  return false;
+}
+
 function update(dt){
   if(boostT>0)boostT=Math.max(0,boostT-dt);
   if(auto){autoAcc+=5*dt;while(autoAcc>=1){autoAcc--;coins[0]++}}
+  
+  // 开局限时模式逻辑
+  if(turnMode&&!turnUnlocked){
+    turnTimer-=dt;
+    if(turnTimer<=0){
+      turnSide=1-turnSide;
+      turnTimer=save.turnTime;
+      if(turnSide===0){turnUnlocked=true}
+    }
+  }
+  
   slots=[CAP,CAP];ren=[1,1];zc=[0,0];zn=[0,0];
   units.forEach(function(u){var z=(BX[1-u.side]-u.x)*(u.side?-1:1)<ZN;if(z)zn[u.side]++;if(u.i==2&&z)zc[u.side]++});
-  if((zn[0]>7||zn[1]>7)&&Date.now()>crowdNext){crowdNext=Date.now()+15000;say('别买了别买了，要被挤爆了！')}
+  if((zn[0]>7||zn[1]>7)&&Date.now()>crowdNext){crowdNext=Date.now()+60000;say('别买了别买了，要被挤爆了！')}
+  
   units.slice().forEach(function(u){
     if(u.hp<=0)return;
     var d=u.side?-1:1,o=1-u.side;u.cd-=dt;u.fl-=dt;
     if(u.aw)u.hp=Math.min(u.max,u.hp+18*dt);
     var rem=(BX[o]-u.x)*d,inz=rem<ZN,f=foe(u,u.row,d,1e9),want=0;
     if(f&&f.x<=u.range)want=1;else if(rem<=u.range+20)want=2;
-    // 塔前：同时最多5个出手，其中人肉包最多1个
     if(want&&inz){
       if(u.i==7&&ren[u.side]<1)want=-1;
       else if(slots[u.side]<1)want=-1;
@@ -245,13 +310,17 @@ function update(dt){
       }
     }else if(want==0){
       var nx=u.x+d*u.spd*dt;
-      if(inz)u.row=0; // 塔前全部挤在一起，不分排
-      else if(u.row==0){ // 被顶住就绕去第二排；或第二排有空位时，去迎战第二排的敌人
-        if((blk(u,0,d)&&!near(u,1))||(foe(u,1,d,60)&&!blk(u,1,d)&&!near(u,1)))u.row=1;
-      }else if(!any0(u)&&(!foe(u,1,d,80)||blk(u,1,d)))u.row=0; // 打完了、或在第二排也被顶住，就回第一排
+      if(inz)u.row=0;
+      else if(u.row==0){
+        // 全局救援模式：如果敌人靠近塔，无视阻挡直接冲
+        var enemyNearTower=hasEnemyNearTower(u.side);
+        if(enemyNearTower||(blk(u,0,d)&&!near(u,1))||(foe(u,1,d,60)&&!blk(u,1,d)&&!near(u,1)))u.row=1;
+      }else if(!any0(u)&&(!foe(u,1,d,80)||blk(u,1,d)))u.row=0;
       var willIn=(BX[o]-nx)*d<ZN;
-      if(u.i==2&&!inz&&willIn&&zc[u.side]>=CAP)return; // 塔前椰丝包最多5个
-      if(inz||!blk(u,u.row,d)){u.x=nx;if(u.i==2&&!inz&&willIn)zc[u.side]++}
+      if(u.i==2&&!inz&&willIn&&zc[u.side]>=CAP)return;
+      // 全局救援模式：如果敌人靠近塔，无视阻挡
+      var enemyNearTower=hasEnemyNearTower(u.side);
+      if(inz||enemyNearTower||!blk(u,u.row,d)){u.x=nx;if(u.i==2&&!inz&&willIn)zc[u.side]++}
     }
   });
   units=units.filter(function(u){return u.hp>0});
@@ -279,10 +348,10 @@ function ai(dt){
     A.want=-1;
   }
 }
-// 买了大肉包后，点自己那条战场上想打的位置就发射
 cs.forEach(function(c){
   c.cv.addEventListener('pointerdown',function(e){
     if(st!=='play'||paused||pend[c.side]<1||(c.side&&mode>=0))return;
+    if(turnMode&&!turnUnlocked&&turnSide!==c.side)return;
     e.preventDefault();
     var r=c.cv.getBoundingClientRect();pend[c.side]--;
     launchBomb(c.side,(e.clientX-r.left)/(c.w/W));
@@ -290,7 +359,6 @@ cs.forEach(function(c){
 });
 
 function rowY(h,r){return h*(r?.58:.86)}
-// 写字：上面那条画面是左右镜像的，字要翻回来
 function tx(c,t,x,y,font,fill,stk){
   c.save();c.translate(x,y);if(FL)c.scale(-1,1);
   c.font=font;c.textAlign='center';
@@ -312,7 +380,7 @@ function draw(cc){
   FL=cc.side==1;
   c.setTransform(FL?-cc.d:cc.d,0,0,cc.d,FL?w*cc.d:0,0);
   var g=c.createLinearGradient(0,0,0,hz);g.addColorStop(0,'#8fd3ff');g.addColorStop(1,'#e6f6ff');c.fillStyle=g;c.fillRect(0,0,w,hz);
-  g=c.createLinearGradient(0,hz,0,h);g.addColorStop(0,'#9bd36a');g.addColorStop(1,'#5aa13a');c.fillStyle=g;c.fillRect(0,hz,w,h-hz);
+  g=c.createLinearGradient(0,hz,0,h);g.addColorStop(0,'#9bd36a');g.addColorStop(1,'#5aa13a');c.fillStyle=g.fillRect(0,hz,w,h-hz);
   c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=1;c.beginPath();c.moveTo(0,h*.6);c.lineTo(w,h*.6);c.stroke();
   for(i=0;i<2;i++){
     var bx=BX[i]*s;c.fillStyle='#c68a4a';c.fillRect(bx-14*s,h*.86-46*s,28*s,46*s);
@@ -341,6 +409,22 @@ function draw(cc){
   });
   c.globalAlpha=1;
   if(pend[cc.side]>0&&(cc.side==0||mode<0))tx(c,'点战场任意位置发射 💣×'+pend[cc.side],w/2,h*.5,'bold 15px sans-serif','#fff','#000');
+  
+  // 显示轮流回合指示器
+  if(turnMode&&!turnUnlocked){
+  c.save();
+    c.fillStyle='rgba(0,0,0,.7)';
+    c.fillRect(0,h*.4,w,h*.2);
+    c.fillStyle='#fff';
+    c.font='bold 24px sans-serif';
+    c.textAlign='center';
+    var turnText=turnSide===0?'玩家1 打工时间':'玩家2 打工时间';
+    if(FL)c.scale(-1,1);
+    c.fillText(turnText,FL?-w/2:w/2,h*.52);
+    c.font='bold 32px sans-serif';
+    c.fillText(Math.ceil(turnTimer)+'秒',FL?-w/2:w/2,h*.58);
+    c.restore();
+  }
 }
 function lab(k){
   if(k==0)return boostT>0?'⚡'+Math.ceil(boostT)+'秒':ITEMS[0][3]+' ×'+save.inv[0];
@@ -351,8 +435,13 @@ function lab(k){
 function ui(){
   for(var s=0;s<2;s++){
     var p=P[s];p.sm.textContent='💰'+coins[s];
-    p.bs.forEach(function(b,i){b.classList.toggle('no',coins[s]<U[i][1])});
-    p.sbs.forEach(function(b,k){b.classList.toggle('no',coins[s]<SPS[k][1]||(k==0&&bought[s]>0));
+    p.bs.forEach(function(b,i){
+      var locked=turnMode&&!turnUnlocked&&turnSide!==s;
+      b.classList.toggle('no',coins[s]<U[i][1]||locked);
+    });
+    p.sbs.forEach(function(b,k){
+      var locked=turnMode&&!turnUnlocked&&turnSide!==s;
+      b.classList.toggle('no',coins[s]<SPS[k][1]||(k==0&&bought[s]>0)||locked);
       if(k==0)b.innerHTML=bought[s]?'点击×2<br>已买':'点击×2<br>300'});
     p.its.forEach(function(b,k){b.textContent=lab(k);b.classList.toggle('no',save.inv[k]<1||(k==1&&buff>1)||(k==3&&auto>0))});
   }
@@ -360,13 +449,24 @@ function ui(){
 function menu(){
   st='menu';paused=false;clearInterval(adTimer);
   app.classList.remove('playing');cf.style.display='none';
-  ov.innerHTML='<h1>🥟 包子大战</h1><div>🪙 包子币：'+save.b+'</div><button data-m="-1">双人对战</button><button data-m="-2">🏃 马拉松模式<br><small>双人 · 塔血×20 · 战斗中买道具</small></button><button data-m="0">人机·简单</button><button data-m="1">人机·中等</button><button data-m="2">人机·困难</button><button data-m="3">🔥 人机·地狱<br><small>电脑每秒+18金币</small></button><button data-a="shop">🛒 商店</button><button data-a="mini">🎮 小游戏</button>';
+  ov.innerHTML='<h1>🥟 包子大战</h1><div>🪙 包子币：'+save.b+'</div><button data-a="dual">👥 双人对战</button><button data-m="-2">🏃 马拉松模式<br><small>双人 · 塔血×20 · 战斗中买道具</small></button><button data-m="0">人机·简单</button><button data-m="1">人机·中等</button><button data-m="2">人机·困难</button><button data-m="3">🔥 人机·地狱<br><small>电脑每秒+18金币</small></button><button data-a="shop">🛒 商店</button><button data-a="mini">🎮 小游戏</button><button data-a="settings">⚙️ 设置</button>';
   ov.style.display='flex';
+}
+function dualModeSelect(){
+  ov.innerHTML='<h1>👥 双人对战</h1><button data-dual="0">经典实时对战<br><small>双方同时操作</small></button><button data-dual="1">开局限时对战<br><small>开局每人'+save.turnTime+'秒打工<br>之后同时解锁</small></button><button>返回</button>';
+}
+function settings(){
+  var langs=['zh-CN','en-US','ja-JP'];
+  var langNames=['中文','English','日本語'];
+  var langBtns=langs.map(function(l,i){
+    return '<button data-lang="'+l+'" style="'+(save.lang===l?'background:#4caf50;color:#fff':'')+'">'+langNames[i]+'</button>';
+  }).join('');
+  ov.innerHTML='<h1>⚙️ 设置</h1><div>🔊 声音：<button data-mute="'+(save.mute?'1':'0')+'">'+(save.mute?'已静音':'开启')+'</button></div><div>🌐 语言：'+langBtns+'</div><div>⏱️ 开局限时（秒）：<button data-time="15">15</button><button data-time="30">30</button><button data-time="45">45</button><button data-time="60">60</button></div><button>返回</button>';
 }
 function shop(){
   ov.innerHTML='<h1>🛒 商店</h1><div>🪙 包子币：'+save.b+'</div>'+ITEMS.map(function(it,k){
-    return '<button data-s="'+k+'">'+it[0]+'　'+it[2]+'🪙<br><small>'+it[1]+'｜已有 '+save.inv[k]+'</small></button>';
-  }).join('')+'<div style="font-size:14px">道具只能在人机对战里用<br>人机赢一局送 '+WIN_REWARD+' 包子币</div><button>返回</button>';
+    return '<button data-s="'+k+'">'+it[0]+' '+it[2]+'🪙<br><small>'+it[1]+'｜已有 '+save.inv[k]+'</small></button>';
+  }).join('')+'<div style="font-size:14px">道具只能在人机对战里用<br>简单+20 中等+30 困难+40 地狱+70</div><button>返回</button>';
 }
 function mini(){
   ov.innerHTML='<h1>🎮 小游戏</h1>'+LINKS.map(function(l){
@@ -378,6 +478,7 @@ function start(m){
   coins=[0,0];bases=[BMAX,BMAX];units=[];proj=[];fx=[];dm=[];pend=[0,0];uid=0;
   mul=[1,1];bought=[0,0];boostT=0;buff=1;auto=0;autoAcc=0;scr=[0,0];spam=[[],[]];spamNext=[0,0];crowdNext=0;
   A={acc:0,want:-1,rate:m>=0?RATE[m]:0};
+  turnMode=(m==-3);turnTimer=save.turnTime;turnSide=0;turnUnlocked=false;
   app.classList.toggle('solo',m>=0);app.classList.toggle('mar',!!mar);app.classList.add('playing');size();
   P.forEach(function(p){p.el.querySelector('.md').style.display='none'});
   cf.style.display='none';paused=false;ov.style.display='none';st='play';
@@ -388,11 +489,13 @@ function finish(){
   var win=bases[1]<=0?0:1,extra='';
   var t0=win==0?'🏆 你赢了！':(mode>=0?'😵 电脑赢了':'😵 你输了');
   var t1=win==1?'🏆 你赢了！':'😵 你输了';
-  if(mode>=0&&win==0){save.b+=WIN_REWARD;persist();extra='<div>+'+WIN_REWARD+' 🪙 包子币（共 '+save.b+'）</div>'}
+  if(mode>=0&&win==0){
+    var reward=WIN_REWARD[mode]||20;
+    save.b+=reward;persist();extra='<div>+'+reward+' 🪙 包子币（共 '+save.b+'）</div>';
+  }
   ov.innerHTML=(mode<0?'<div class="tt rv">'+t1+'</div>':'')+'<div class="tt">'+t0+'</div>'+extra+'<button data-m="'+mode+'">再来一局</button><button data-a="exit">退出</button>';
   ov.style.display='flex';
 }
-// 退出后放3秒广告（会念一句话），倒数完出现 ✕，点 ✕ 回主菜单。广告内容在下面 box 那一行改
 function showAd(){
   st='ad';app.classList.remove('playing');cf.style.display='none';
   var n=3,box='<div class="ad">🎮 这是Nico做的游戏，非常好玩！</div><img class="adimg" src="sim-ad.jpg" alt="" onerror="this.style.display=\'none\'"><a class="lk" href="https://run-from-sim.ai.studio/" target="_blank" rel="noopener">▶ 去玩</a>';
@@ -412,10 +515,16 @@ cf.querySelectorAll('.n').forEach(function(b){b.addEventListener('click',functio
 ov.addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;var ds=b.dataset;
   if(ds.m!==undefined)start(+ds.m);
+  else if(ds.dual!==undefined){start(+ds.dual===0?-1:-3)}
   else if(ds.s!==undefined){var k=+ds.s;if(save.b>=ITEMS[k][2]){save.b-=ITEMS[k][2];save.inv[k]++;persist()}shop()}
+  else if(ds.a==='dual')dualModeSelect();
   else if(ds.a==='shop')shop();
   else if(ds.a==='mini')mini();
+  else if(ds.a==='settings')settings();
   else if(ds.a==='exit')showAd();
+  else if(ds.mute!==undefined){save.mute=!save.mute;persist();settings()}
+  else if(ds.lang!==undefined){save.lang=ds.lang;persist();settings()}
+  else if(ds.time!==undefined){save.turnTime=+ds.time;persist();settings()}
   else menu();
 });
 document.addEventListener('gesturestart',function(e){e.preventDefault()});
