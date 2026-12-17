@@ -529,10 +529,12 @@ ov.addEventListener('click',function(e){
 });
 document.addEventListener('gesturestart',function(e){e.preventDefault()});
 document.addEventListener('contextmenu',function(e){e.preventDefault()});
+// ✅ 粘贴这段新代码：
 var last=0;
 function loop(t){
   var dt=Math.min(.05,(t-last)/1000||0);last=t;
   if(st==='play'&&!paused){update(dt);ai(dt)}
+  size(); // <--- 加了这一行，专门治画面空白！
   cs.forEach(draw);ui();requestAnimationFrame(loop);
 }
 size();menu();requestAnimationFrame(loop);
