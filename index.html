@@ -60,7 +60,6 @@ span.lk{background:#999;color:#eee}
 .adimg{max-width:78%;max-height:46vh;border:3px solid #fff;border-radius:14px;object-fit:contain}
 #adt{font-size:30px;font-weight:800}
 #ov #adx{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:14px;width:44px;height:44px;padding:0;font-size:24px}
-.turn-indicator{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.8);color:#fff;padding:20px 40px;border-radius:20px;font-size:24px;font-weight:800;z-index:10;pointer-events:none}
 </style>
 </head>
 <body>
@@ -84,7 +83,7 @@ var U=[
 ['菜包',5,60,2,45,16,0,.7,'#7fcf6a','菜包','天天被夸健康，但没人第一个拿它。','便宜、跑得快，会超车，靠人海战术。','早餐摊常客，素食党的心头好，人气中等。'],
 ['豆沙包',10,105,3,38,16,0,.8,'#8a5a78','豆沙包','甜到粘牙，打架像在送甜点。','跑得快会超车，血量比菜包厚一点。','甜党最爱，老少皆宜，人气很高。'],
 ['椰丝包',16,75,5,24,90,0,.9,'#f4f1e6','椰丝包','一动就掉椰丝，走过的地方像下雪。','远程输出，站在后面撒椰丝，塔前最多挤5个。','人气两极：爱的狂爱，不爱的会挑掉。'],
-['上海包',23,180,4,22,16,0,.8,'#f2d9a6','上海包','一开口就是"阿拉侬"，谁听了都想笑。','血厚，被打爆时汤汁四溅，伤到附近敌人。','现实里是汤包老大哥，人气超高。'],
+['上海包',23,180,4,22,16,0,.8,'#f2d9a6','上海包','一开口就是“阿拉侬”，谁听了都想笑。','血厚，被打爆时汤汁四溅，伤到附近敌人。','现实里是汤包老大哥，人气超高。'],
 ['叉烧包',30,150,9,40,16,0,.5,'#f08a8a','叉烧包','开口笑，一边笑一边挥拳。','攻速快、攻击高，还会超车，主力输出。','港式早茶必点，人气第一梯队。'],
 ['流沙包',38,135,7,24,16,0,.8,'#ffc83d','流沙包','咬一口会喷，是包子界的小火山。','死后流出流沙，范围伤害很高，别让它死在自己人堆里。','网红爆款，人气很高，就是烫嘴。'],
 ['大肉包',110,0,0,0,0,0,0,'#d9a066','大肉包','太大了，肉都装不下，只好发射出去。','炸弹：买完点战场上想打的位置，它就飞过去在那里大范围爆炸。','肉多料足，吃一个顶饱，人气很高。'],
@@ -99,47 +98,21 @@ var save={b:0,inv:[0,0,0,0],mute:false,lang:'zh-CN',turnTime:30};
 try{var j=JSON.parse(localStorage.getItem('bunwar_save'));if(j&&typeof j.b==='number'&&Array.isArray(j.inv)){save.b=j.b;for(var q=0;q<4;q++)save.inv[q]=+j.inv[q]||0;if(typeof j.mute==='boolean')save.mute=j.mute;if(typeof j.lang==='string')save.lang=j.lang;if(typeof j.turnTime==='number')save.turnTime=j.turnTime}}catch(e){}
 function persist(){try{localStorage.setItem('bunwar_save',JSON.stringify(save))}catch(e){}}
 
-// === 智能语音队列系统 ===
-var speechQueue = [];
-var isSpeaking = false;
-var lastSpeakEnd = 0;
-
-function say(t) {
-  if(save.mute) return;
-  try {
-    var s = window.speechSynthesis;
-    if (!s) return;
-    if (speechQueue.length >= 3) speechQueue.shift();
-    speechQueue.push(t);
-    processSpeech();
-  } catch(e) {}
+var speechQueue=[],isSpeaking=false,lastSpeakEnd=0;
+function say(t){
+  if(save.mute)return;
+  try{var s=window.speechSynthesis;if(!s)return;
+    if(speechQueue.length>=3)speechQueue.shift();
+    speechQueue.push(t);processSpeech()}catch(e){}
 }
-
-function processSpeech() {
-  var s = window.speechSynthesis;
-  if (!s || isSpeaking || speechQueue.length === 0) return;
-  var now = Date.now();
-  var minGap = 600;
-  if (now - lastSpeakEnd < minGap) {
-    setTimeout(processSpeech, minGap - (now - lastSpeakEnd));
-    return;
-  }
-  isSpeaking = true;
-  s.cancel();
-  var text = speechQueue.shift();
-  var u = new SpeechSynthesisUtterance(text);
-  u.lang = save.lang;
-  u.rate = 1.2;
-  u.onend = function() {
-    isSpeaking = false;
-    lastSpeakEnd = Date.now();
-    setTimeout(processSpeech, 100);
-  };
-  u.onerror = function() {
-    isSpeaking = false;
-    lastSpeakEnd = Date.now();
-    setTimeout(processSpeech, 100);
-  };
+function processSpeech(){
+  var s=window.speechSynthesis;if(!s||isSpeaking||speechQueue.length===0)return;
+  var now=Date.now(),minGap=600;
+  if(now-lastSpeakEnd<minGap){setTimeout(processSpeech,minGap-(now-lastSpeakEnd));return}
+  isSpeaking=true;s.cancel();
+  var u=new SpeechSynthesisUtterance(speechQueue.shift());
+  u.lang=save.lang;u.rate=1.2;
+  u.onend=u.onerror=function(){isSpeaking=false;lastSpeakEnd=Date.now();setTimeout(processSpeech,100)};
   s.speak(u);
 }
 
@@ -253,44 +226,28 @@ function foe(u,row,d,lim){
   return t?{e:t,x:bd}:null;
 }
 function any0(u){return units.some(function(v){return v!==u&&v.hp>0&&v.row===0&&Math.abs(v.x-u.x)<22})}
+function hasEnemyNearTower(side){
+  var o=1-side;
+  for(var k=0;k<units.length;k++){var u=units[k];
+    if(u.side===o&&u.hp>0){var rem=(BX[side]-u.x)*(side?1:-1);if(rem<ZN)return true}}
+  return false;
+}
 function launchBomb(side,tx){
   var x0=BX[side]+(side?-24:24);tx=Math.max(10,Math.min(W-10,tx));
   var T=.6+Math.abs(tx-x0)/700;
   proj.push({x:x0,h:30,vx:(tx-x0)/T,vy:(.5*G*T*T-30)/T,side:side,t:0,T:T,tx:tx});
   say('起飞啦');
 }
-
-// 检测是否有敌人靠近塔
-function hasEnemyNearTower(side){
-  var o=1-side;
-  for(var k=0;k<units.length;k++){
-    var u=units[k];
-    if(u.side===o&&u.hp>0){
-      var rem=(BX[side]-u.x)*(side?1:-1);
-      if(rem<ZN)return true;
-    }
-  }
-  return false;
-}
-
 function update(dt){
   if(boostT>0)boostT=Math.max(0,boostT-dt);
   if(auto){autoAcc+=5*dt;while(autoAcc>=1){autoAcc--;coins[0]++}}
-  
-  // 开局限时模式逻辑
   if(turnMode&&!turnUnlocked){
     turnTimer-=dt;
-    if(turnTimer<=0){
-      turnSide=1-turnSide;
-      turnTimer=save.turnTime;
-      if(turnSide===0){turnUnlocked=true}
-    }
+    if(turnTimer<=0){turnSide=1-turnSide;turnTimer=save.turnTime;if(turnSide===0)turnUnlocked=true}
   }
-  
   slots=[CAP,CAP];ren=[1,1];zc=[0,0];zn=[0,0];
   units.forEach(function(u){var z=(BX[1-u.side]-u.x)*(u.side?-1:1)<ZN;if(z)zn[u.side]++;if(u.i==2&&z)zc[u.side]++});
   if((zn[0]>7||zn[1]>7)&&Date.now()>crowdNext){crowdNext=Date.now()+60000;say('别买了别买了，要被挤爆了！')}
-  
   units.slice().forEach(function(u){
     if(u.hp<=0)return;
     var d=u.side?-1:1,o=1-u.side;u.cd-=dt;u.fl-=dt;
@@ -309,18 +266,14 @@ function update(dt){
         u.cd=cdOf(u);
       }
     }else if(want==0){
-      var nx=u.x+d*u.spd*dt;
+      var nx=u.x+d*u.spd*dt,enemyNear=hasEnemyNearTower(u.side);
       if(inz)u.row=0;
       else if(u.row==0){
-        // 全局救援模式：如果敌人靠近塔，无视阻挡直接冲
-        var enemyNearTower=hasEnemyNearTower(u.side);
-        if(enemyNearTower||(blk(u,0,d)&&!near(u,1))||(foe(u,1,d,60)&&!blk(u,1,d)&&!near(u,1)))u.row=1;
+        if(enemyNear||(blk(u,0,d)&&!near(u,1))||(foe(u,1,d,60)&&!blk(u,1,d)&&!near(u,1)))u.row=1;
       }else if(!any0(u)&&(!foe(u,1,d,80)||blk(u,1,d)))u.row=0;
       var willIn=(BX[o]-nx)*d<ZN;
       if(u.i==2&&!inz&&willIn&&zc[u.side]>=CAP)return;
-      // 全局救援模式：如果敌人靠近塔，无视阻挡
-      var enemyNearTower=hasEnemyNearTower(u.side);
-      if(inz||enemyNearTower||!blk(u,u.row,d)){u.x=nx;if(u.i==2&&!inz&&willIn)zc[u.side]++}
+      if(inz||enemyNear||!blk(u,u.row,d)){u.x=nx;if(u.i==2&&!inz&&willIn)zc[u.side]++}
     }
   });
   units=units.filter(function(u){return u.hp>0});
@@ -375,12 +328,12 @@ function bun(c,X,Y,r,col,ch,aw){
   if(ch)tx(c,ch,X,Y-r*.22,'bold '+(r*.6)+'px sans-serif',col=='#a31d2b'?'#fff':'#333');
 }
 function draw(cc){
-  if(!cc.w)return;
+  if(!cc.w||!cc.h)return;
   var c=cc.x,w=cc.w,h=cc.h,s=w/W,hz=h*.3,i;
   FL=cc.side==1;
   c.setTransform(FL?-cc.d:cc.d,0,0,cc.d,FL?w*cc.d:0,0);
   var g=c.createLinearGradient(0,0,0,hz);g.addColorStop(0,'#8fd3ff');g.addColorStop(1,'#e6f6ff');c.fillStyle=g;c.fillRect(0,0,w,hz);
-  g=c.createLinearGradient(0,hz,0,h);g.addColorStop(0,'#9bd36a');g.addColorStop(1,'#5aa13a');c.fillStyle=g.fillRect(0,hz,w,h-hz);
+  g=c.createLinearGradient(0,hz,0,h);g.addColorStop(0,'#9bd36a');g.addColorStop(1,'#5aa13a');c.fillStyle=g;c.fillRect(0,hz,w,h-hz);
   c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=1;c.beginPath();c.moveTo(0,h*.6);c.lineTo(w,h*.6);c.stroke();
   for(i=0;i<2;i++){
     var bx=BX[i]*s;c.fillStyle='#c68a4a';c.fillRect(bx-14*s,h*.86-46*s,28*s,46*s);
@@ -409,15 +362,9 @@ function draw(cc){
   });
   c.globalAlpha=1;
   if(pend[cc.side]>0&&(cc.side==0||mode<0))tx(c,'点战场任意位置发射 💣×'+pend[cc.side],w/2,h*.5,'bold 15px sans-serif','#fff','#000');
-  
-  // 显示轮流回合指示器
   if(turnMode&&!turnUnlocked){
-  c.save();
-    c.fillStyle='rgba(0,0,0,.7)';
-    c.fillRect(0,h*.4,w,h*.2);
-    c.fillStyle='#fff';
-    c.font='bold 24px sans-serif';
-    c.textAlign='center';
+    c.save();c.fillStyle='rgba(0,0,0,.7)';c.fillRect(0,h*.4,w,h*.2);
+    c.fillStyle='#fff';c.font='bold 24px sans-serif';c.textAlign='center';
     var turnText=turnSide===0?'玩家1 打工时间':'玩家2 打工时间';
     if(FL)c.scale(-1,1);
     c.fillText(turnText,FL?-w/2:w/2,h*.52);
@@ -436,8 +383,8 @@ function ui(){
   for(var s=0;s<2;s++){
     var p=P[s];p.sm.textContent='💰'+coins[s];
     p.bs.forEach(function(b,i){
-      var locked=turnMode&&!turnUnlocked&&turnSide!==s;
-      b.classList.toggle('no',coins[s]<U[i][1]||locked);
+      var locked=turnMode&&!turnUnlocked&&turnSide!==
+        b.classList.toggle('no',coins[s]<U[i][1]||locked);
     });
     p.sbs.forEach(function(b,k){
       var locked=turnMode&&!turnUnlocked&&turnSide!==s;
@@ -453,15 +400,12 @@ function menu(){
   ov.style.display='flex';
 }
 function dualModeSelect(){
-  ov.innerHTML='<h1>👥 双人对战</h1><button data-dual="0">经典实时对战<br><small>双方同时操作</small></button><button data-dual="1">开局限时对战<br><small>开局每人'+save.turnTime+'秒打工<br>之后同时解锁</small></button><button>返回</button>';
+  ov.innerHTML='<h1>👥 双人对战</h1><button data-dual="0">经典实时对战<br><small>双方同时操作</small></button><button data-dual="1">开局限时对战<br><small>开局每人'+save.turnTime+'秒只能打工<br>之后同时解锁</small></button><button>返回</button>';
 }
 function settings(){
-  var langs=['zh-CN','en-US','ja-JP'];
-  var langNames=['中文','English','日本語'];
-  var langBtns=langs.map(function(l,i){
-    return '<button data-lang="'+l+'" style="'+(save.lang===l?'background:#4caf50;color:#fff':'')+'">'+langNames[i]+'</button>';
-  }).join('');
-  ov.innerHTML='<h1>⚙️ 设置</h1><div>🔊 声音：<button data-mute="'+(save.mute?'1':'0')+'">'+(save.mute?'已静音':'开启')+'</button></div><div>🌐 语言：'+langBtns+'</div><div>⏱️ 开局限时（秒）：<button data-time="15">15</button><button data-time="30">30</button><button data-time="45">45</button><button data-time="60">60</button></div><button>返回</button>';
+  var langs=['zh-CN','en-US','ja-JP'],langNames=['中文','English','日本語'];
+  var langBtns=langs.map(function(l,i){return '<button data-lang="'+l+'" style="'+(save.lang===l?'background:#4caf50;color:#fff':'')+'">'+langNames[i]+'</button>'}).join('');
+  ov.innerHTML='<h1>⚙️ 设置</h1><div>🔊 声音：<button data-mute="1">'+(save.mute?'已静音':'开启')+'</button></div><div>🌐 语言：'+langBtns+'</div><div>⏱️ 开局限时（秒）：<button data-time="15">15</button><button data-time="30">30</button><button data-time="45">45</button><button data-time="60">60</button></div><button>返回</button>';
 }
 function shop(){
   ov.innerHTML='<h1>🛒 商店</h1><div>🪙 包子币：'+save.b+'</div>'+ITEMS.map(function(it,k){
@@ -479,9 +423,10 @@ function start(m){
   mul=[1,1];bought=[0,0];boostT=0;buff=1;auto=0;autoAcc=0;scr=[0,0];spam=[[],[]];spamNext=[0,0];crowdNext=0;
   A={acc:0,want:-1,rate:m>=0?RATE[m]:0};
   turnMode=(m==-3);turnTimer=save.turnTime;turnSide=0;turnUnlocked=false;
-  app.classList.toggle('solo',m>=0);app.classList.toggle('mar',!!mar);app.classList.add('playing');size();
+  app.classList.toggle('solo',m>=0);app.classList.toggle('mar',!!mar);app.classList.add('playing');
   P.forEach(function(p){p.el.querySelector('.md').style.display='none'});
   cf.style.display='none';paused=false;ov.style.display='none';st='play';
+  size();
 }
 function finish(){
   if(st!=='play')return;st='over';
@@ -489,10 +434,7 @@ function finish(){
   var win=bases[1]<=0?0:1,extra='';
   var t0=win==0?'🏆 你赢了！':(mode>=0?'😵 电脑赢了':'😵 你输了');
   var t1=win==1?'🏆 你赢了！':'😵 你输了';
-  if(mode>=0&&win==0){
-    var reward=WIN_REWARD[mode]||20;
-    save.b+=reward;persist();extra='<div>+'+reward+' 🪙 包子币（共 '+save.b+'）</div>';
-  }
+  if(mode>=0&&win==0){var reward=WIN_REWARD[mode]||20;save.b+=reward;persist();extra='<div>+'+reward+' 🪙 包子币（共 '+save.b+'）</div>'}
   ov.innerHTML=(mode<0?'<div class="tt rv">'+t1+'</div>':'')+'<div class="tt">'+t0+'</div>'+extra+'<button data-m="'+mode+'">再来一局</button><button data-a="exit">退出</button>';
   ov.style.display='flex';
 }
@@ -515,7 +457,7 @@ cf.querySelectorAll('.n').forEach(function(b){b.addEventListener('click',functio
 ov.addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;var ds=b.dataset;
   if(ds.m!==undefined)start(+ds.m);
-  else if(ds.dual!==undefined){start(+ds.dual===0?-1:-3)}
+  else if(ds.dual!==undefined)start(+ds.dual===0?-1:-3);
   else if(ds.s!==undefined){var k=+ds.s;if(save.b>=ITEMS[k][2]){save.b-=ITEMS[k][2];save.inv[k]++;persist()}shop()}
   else if(ds.a==='dual')dualModeSelect();
   else if(ds.a==='shop')shop();
@@ -529,12 +471,11 @@ ov.addEventListener('click',function(e){
 });
 document.addEventListener('gesturestart',function(e){e.preventDefault()});
 document.addEventListener('contextmenu',function(e){e.preventDefault()});
-// ✅ 粘贴这段新代码：
 var last=0;
 function loop(t){
   var dt=Math.min(.05,(t-last)/1000||0);last=t;
   if(st==='play'&&!paused){update(dt);ai(dt)}
-  size(); // <--- 加了这一行，专门治画面空白！
+  size();
   cs.forEach(draw);ui();requestAnimationFrame(loop);
 }
 size();menu();requestAnimationFrame(loop);
